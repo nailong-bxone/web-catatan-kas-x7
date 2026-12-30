@@ -1,4 +1,4 @@
-// File: D:\File Faim\duo\kas-kita-x7\app\page.tsx
+// File: d:\File Faim\duo\kas-kita-x7\app\page.tsx
 import * as entry from '../../../app/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
