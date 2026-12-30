@@ -72,7 +72,7 @@ body {
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]/70 outline-none transition focus:border-jungle-500 focus:bg-[var(--surface)] focus:ring-4 focus:ring-jungle-500/15;
+    @apply w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none transition focus:border-jungle-500 focus:bg-[var(--surface)] focus:ring-4 focus:ring-jungle-500/15;
   }
 
   .badge-lunas {
