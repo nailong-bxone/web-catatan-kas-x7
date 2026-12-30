@@ -1,0 +1,13 @@
+{
+  "name": "KAS KITA X-7",
+  "short_name": "KasKitaX7",
+  "description": "Kepercayaan Anda Adalah Prioritas Kami",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f6f8f1",
+  "theme_color": "#2d5a27",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

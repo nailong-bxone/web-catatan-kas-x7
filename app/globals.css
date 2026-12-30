@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f4f7f1;
+  --surface: #ffffff;
+  --surface-muted: #f8faf5;
+  --border: #e1ebd8;
+  --text: #162a14;
+  --text-muted: #5a6f54;
+}
+
+.dark {
+  --bg: #0f190e;
+  --surface: #172515;
+  --surface-muted: #1e2f1b;
+  --border: #2a4026;
+  --text: #edf5e6;
+  --text-muted: #9eb398;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(62, 125, 38, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(62, 125, 38, 0.45);
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-soft transition-shadow;
+  }
+
+  .card-elevated {
+    @apply rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-card;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-jungle-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-jungle-700 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ember-500 px-4 py-2.5 text-sm font-semibold text-bark-800 shadow-sm transition-all hover:bg-ember-400 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition-all hover:bg-jungle-50 dark:hover:bg-jungle-800/60 active:scale-[0.98] disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-rose-600 active:scale-[0.98] disabled:opacity-50;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]/70 outline-none transition focus:border-jungle-500 focus:bg-[var(--surface)] focus:ring-4 focus:ring-jungle-500/15;
+  }
+
+  .badge-lunas {
+    @apply inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300;
+  }
+
+  .badge-belum {
+    @apply inline-flex items-center gap-1 rounded-full bg-rose-100 dark:bg-rose-900/50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-300;
+  }
+
+  .badge-pending {
+    @apply inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300;
+  }
+
+  .pill-tag {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)] transition hover:border-jungle-400 hover:bg-jungle-50 dark:hover:bg-jungle-800/50;
+  }
+
+  .pill-tag-active {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-jungle-600 bg-jungle-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-jungle-700;
+  }
+}

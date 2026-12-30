@@ -1,0 +1,1 @@
+self.__REACT_LOADABLE_MANIFEST='{"components\\\\ReceiptOcrInput.tsx -> tesseract.js":{"id":69960,"files":["static/chunks/960.d007eb401a664db8.js"]}}';
