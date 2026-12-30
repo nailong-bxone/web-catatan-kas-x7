@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page with Animation</title>
+    <style>
+        /* Reset default margin and padding */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Background animation */
+.background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #ff7b7b, #f0c5c5);
+    animation: backgroundAnimation 5s ease infinite;
+}
+
+/* Create animation for background */
+@keyframes backgroundAnimation {
+    0% {
+        background: linear-gradient(135deg, #ff7b7b, #f0c5c5);
+    }
+    50% {
+        background: linear-gradient(45deg, #f0c5c5, #ff7b7b);
+    }
+    100% {
+        background: linear-gradient(135deg, #ff7b7b, #f0c5c5);
+    }
+}
+
+/* Styling the login container */
+.login-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(255, 255, 255, 0.8);
+    padding: 30px 40px;
+    border-radius: 10px;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    width: 300px;
+    text-align: center;
+}
+
+/* Styling the form inputs */
+.input-container {
+    margin-bottom: 15px;
+}
+
+.input-container label {
+    display: block;
+    text-align: left;
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.input-container input {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.input-container input:focus {
+    border-color: #ff7b7b;
+    outline: none;
+    transform: scale(1.05);
+}
+
+/* Styling the login button */
+button {
+    width: 100%;
+    padding: 10px;
+    background-color: #ff7b7b;
+    border: none;
+    border-radius: 5px;
+    font-size: 18px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background-color: #f0c5c5;
+    transform: translateY(-3px);
+}
+
+/* Add a hover effect when the button is clicked */
+button:active {
+    transform: translateY(3px);
+}
+
+h2 {
+    color: #333;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <div class="login-container">
+        <h2>Login</h2>
+        <form id="login-form">
+            <div class="input-container">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter username" required>
+            </div>
+            <div class="input-container">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter password" required>
+            </div>
+            <button type="submit" id="login-button">Login</button>
+        </form>
+    </div>
+    
+    <script>
+        // Menambahkan animasi atau efek interaktif di sini
+document.getElementById('login-form').addEventListener('submit', function(event) {
+    event.preventDefault(); // Mencegah form submit agar tidak reload halaman
+    
+    let username = document.getElementById('username').value;
+    let password = document.getElementById('password').value;
+    
+    // Validasi form
+    if (username && password) {
+        alert("Login Successful!");
+        // Di sini Anda bisa melanjutkan untuk memproses login (misalnya, mengirim data ke server)
+    } else {
+        alert("Please enter both username and password.");
+    }
+});
+
+    </script>
+</body>
+</html>

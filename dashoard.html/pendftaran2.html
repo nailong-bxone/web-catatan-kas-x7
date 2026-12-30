@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        /* User Management Styles */
+.users {
+    margin-top: 30px;
+}
+
+.user-search {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.user-search input {
+    padding: 10px;
+    width: 250px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.user-search button {
+    padding: 10px 20px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.user-search button:hover {
+    background-color: #2980b9;
+}
+
+/* User Table Styles */
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.user-table th, .user-table td {
+    padding: 10px;
+    text-align: left;
+    border: 1px solid #ddd;
+}
+
+.user-table th {
+    background-color: #f4f4f4;
+}
+
+.status {
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.status.active {
+    background-color: #2ecc71;
+    color: white;
+}
+
+.status.inactive {
+    background-color: #e74c3c;
+    color: white;
+}
+
+/* Action Buttons */
+button {
+    padding: 5px 10px;
+    border: none;
+    background-color: #3498db;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+button:hover {
+    background-color: #2980b9;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.pagination button {
+    padding: 10px 20px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.pagination button:hover {
+    background-color: #2980b9;
+}
+
+.pagination span {
+    padding: 10px 20px;
+    font-size: 16px;
+}
+
+/* Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    display: flex;
+    min-height: 100vh;
+    font-size: 16px;
+}
+
+/* Sidebar Styles */
+.sidebar {
+    width: 250px;
+    background-color: #2c3e50;
+    color: white;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding-top: 20px;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.sidebar h3 {
+    font-size: 24px;
+}
+
+.sidebar-menu {
+    list-style-type: none;
+    padding: 0;
+}
+
+.sidebar-menu li {
+    margin: 15px 0;
+}
+
+.sidebar-menu li a {
+    color: white;
+    text-decoration: none;
+    font-size: 18px;
+    display: block;
+    padding: 10px;
+    transition: background-color 0.3s;
+}
+
+.sidebar-menu li a:hover, .sidebar-menu li a.active {
+    background-color: #34495e;
+}
+
+/* Main Content Styles */
+.main-content {
+    margin-left: 250px;
+    padding: 20px;
+    width: 100%;
+    transition: margin-left 0.3s ease;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background-color: #ecf0f1;
+}
+
+.header h2 {
+    font-size: 28px;
+}
+
+.profile-pic {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.header-right span {
+    margin-left: 10px;
+}
+
+.header-right img{
+
+padding-left: 10;
+}
+/* Analytics Section */
+.analytics {
+    margin-top: 30px;
+}
+
+.charts {
+    display: flex;
+    gap: 30px;
+}
+
+.chart-container {
+    width: 45%;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* User Management Table */
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.user-table th, .user-table td {
+    padding: 10px;
+    text-align: left;
+    border: 1px solid #ddd;
+}
+
+.status {
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.status.active {
+    background-color: #2ecc71;
+    color: white;
+}
+
+.status.inactive {
+    background-color: #e74c3c;
+    color: white;
+}
+
+button {
+    padding: 5px 10px;
+    border: none;
+    background-color: #3498db;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+button:hover {
+    background-color: #2980b9;
+}
+
+/* Activity Table */
+.activity-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.activity-table th, .activity-table td {
+    padding: 10px;
+    text-align: left;
+    border: 1px solid #ddd;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 1024px) {
+    /* For medium screens like tablets */
+    .sidebar {
+        width: 200px;
+    }
+
+    .main-content {
+        margin-left: 200px;
+    }
+
+    .charts {
+        flex-direction: column;
+    }
+
+    .chart-container {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    /* Make the header font size smaller */
+    .header h2 {
+        font-size: 24px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    /* For small screens like tablets and large smartphones */
+    .sidebar {
+        width: 0;
+        transform: translateX(-100%);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    /* Show sidebar when menu button is clicked */
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .header h2 {
+        font-size: 20px;
+    }
+
+    .charts {
+        flex-direction: column;
+    }
+
+    .chart-container {
+        width: 100%;
+    }
+
+    .sidebar-menu li a {
+        font-size: 16px;
+    }
+
+    .user-table, .activity-table {
+        font-size: 14px;
+    }
+
+    button {
+        font-size: 14px;
+        padding: 4px 8px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    /* For very small screens (smartphones in portrait mode) */
+    .sidebar {
+        width: 0;
+        transform: translateX(-100%);
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .header h2 {
+        font-size: 18px;
+    }
+
+    .charts {
+        flex-direction: column;
+    }
+
+    .chart-container {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .sidebar-menu li a {
+        font-size: 14px;
+    }
+
+    button {
+        font-size: 14px;
+        padding: 4px 8px;
+    }
+
+    .profile-pic {
+        width: 35px;
+        height: 35px;
+    }
+}
+
+
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h3>Admin Dashboard</h3>
+    </div>
+    <ul class="sidebar-menu">
+        <li><a href="pendaftaran siswa baru.html" class="active">Dashboard</a></li>
+        <li><a href="pendftaran2.html">Users</a></li>
+        <li><a href="pendftran3.html">Analytics</a></li>
+        <li><a href="pendftran4.html">Settings</a></li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <button id="toggle-sidebar">☰</button>
+            <h2>Dashboard</h2>
+        </div>
+        <div class="header-right">
+            <img src="Logo Aplikasi Addiin.png" alt="Profile" class="profile-pic">
+            <span>Admin</span>
+        </div>
+    </div>
+
+    <!-- Users Section -->
+    <div class="users">
+        <h3>User Management</h3>
+
+        <!-- Search and Filter -->
+        <div class="user-search">
+            <input type="text" id="searchUser" placeholder="Search users...">
+            <button onclick="filterUsers()">Search</button>
+        </div>
+
+        <!-- User Table -->
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="userList">
+                <!-- User rows will be populated dynamically -->
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            <button id="prevPage" onclick="changePage('prev')">Previous</button>
+            <span id="pageNumber">Page 1</span>
+            <button id="nextPage" onclick="changePage('next')">Next</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Sample User Data
+const usersData = [
+    { name: 'John Doe', email: 'johndoe@example.com', status: 'active' },
+    { name: 'Jane Smith', email: 'janesmith@example.com', status: 'inactive' },
+    { name: 'Alex Johnson', email: 'alexj@example.com', status: 'active' },
+    { name: 'Chris Lee', email: 'chrislee@example.com', status: 'inactive' },
+    { name: 'Emily Davis', email: 'emilyd@example.com', status: 'active' },
+    { name: 'Michael Brown', email: 'michaelb@example.com', status: 'inactive' },
+    { name: 'Sarah Wilson', email: 'sarahw@example.com', status: 'active' },
+    { name: 'David Green', email: 'davidg@example.com', status: 'inactive' },
+    { name: 'Mary Harris', email: 'maryh@example.com', status: 'active' },
+    { name: 'James White', email: 'jamesw@example.com', status: 'inactive' }
+];
+
+// Pagination variables
+let currentPage = 1;
+const usersPerPage = 5;
+
+// Display users on the page
+function displayUsers(users) {
+    const userList = document.getElementById('userList');
+    userList.innerHTML = ''; // Clear previous user rows
+    users.forEach(user => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td><span class="status ${user.status}">${user.status}</span></td>
+            <td><button>Edit</button> <button>Delete</button></td>
+        `;
+        userList.appendChild(row);
+    });
+}
+
+// Handle pagination (next/previous)
+function changePage(direction) {
+    if (direction === 'next') {
+        currentPage++;
+    } else if (direction === 'prev') {
+        currentPage--;
+    }
+    updatePageDisplay();
+    paginateUsers();
+}
+
+// Paginate users based on current page
+function paginateUsers() {
+    const start = (currentPage - 1) * usersPerPage;
+    const end = start + usersPerPage;
+    const usersToDisplay = usersData.slice(start, end);
+    displayUsers(usersToDisplay);
+}
+
+// Update the current page display
+function updatePageDisplay() {
+    document.getElementById('pageNumber').textContent = `Page ${currentPage}`;
+    document.getElementById('prevPage').disabled = currentPage === 1;
+    document.getElementById('nextPage').disabled = currentPage * usersPerPage >= usersData.length;
+}
+
+// Filter users based on search input
+function filterUsers() {
+    const query = document.getElementById('searchUser').value.toLowerCase();
+    const filteredUsers = usersData.filter(user => 
+        user.name.toLowerCase().includes(query) || 
+        user.email.toLowerCase().includes(query)
+    );
+    displayUsers(filteredUsers);
+    currentPage = 1; // Reset to page 1 after filtering
+    updatePageDisplay();
+}
+
+// Initial setup
+document.addEventListener('DOMContentLoaded', () => {
+    paginateUsers();
+    updatePageDisplay();
+});
+
+</script>
+</body>
+</html>

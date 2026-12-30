@@ -1,0 +1,3 @@
+a = ("ayam")
+
+print(a)

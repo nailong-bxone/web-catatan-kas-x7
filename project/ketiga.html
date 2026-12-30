@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Keren</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Selamat datang di Website Keren!</h1>
+    </header>
+
+    <main>
+        <section class="user-feedback">
+            <h2>Feedback Pengguna</h2>
+            <ul>
+                {% for user in data %}
+                    <li>
+                        <strong>{{ user[1] }}</strong> ({{ user[2] }})<br>
+                        Pesan: {{ user[3] }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Website Keren</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,185 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary-color: #4CAF50; /* Green */
+    --secondary-color: #607d8b; /* Blue Grey */
+    --background-light: #f4f7f6;
+    --card-background: #ffffff;
+    --text-dark: #333;
+    --text-light: #fff;
+    --border-color: #ddd;
+    --error-color: #e74c3c;
+    --success-color: #28a745;
+    --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--primary-color) 0%, #388e3c 100%);
+    color: var(--text-dark);
+}
+
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 100vh;
+    perspective: 1000px; /* For 3D flip effect */
+}
+
+.auth-box {
+    background-color: var(--card-background);
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    width: 100%;
+    max-width: 400px;
+    position: absolute; /* Allow stacking for flip effect */
+    backface-visibility: hidden; /* Hide back of the element during transform */
+    transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1); /* Smooth transition for flip */
+}
+
+/* Initial state for flip effect */
+#registerBox {
+    transform: rotateY(180deg);
+}
+
+/* Active state for flip effect */
+.auth-container.show-register #loginBox {
+    transform: rotateY(-180deg);
+}
+.auth-container.show-register #registerBox {
+    transform: rotateY(0deg);
+}
+
+.auth-header {
+    margin-bottom: 30px;
+    color: var(--primary-color);
+}
+
+.auth-header i {
+    font-size: 3em;
+    margin-bottom: 15px;
+    color: var(--primary-color);
+}
+
+.auth-header h2 {
+    font-size: 1.8em;
+    margin: 0;
+    color: var(--text-dark);
+}
+
+.input-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #555;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1em;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.input-group input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+    outline: none;
+}
+
+.auth-button {
+    width: 100%;
+    padding: 14px;
+    background-color: var(--primary-color);
+    color: var(--text-light);
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    letter-spacing: 0.5px;
+}
+
+.auth-button:hover {
+    background-color: #43a047;
+    transform: translateY(-2px);
+}
+
+.auth-button.register-button {
+    background-color: var(--secondary-color);
+}
+.auth-button.register-button:hover {
+    background-color: #546e7a;
+}
+
+
+.error-message, .success-message {
+    margin-top: 20px;
+    font-size: 0.9em;
+    height: 1.5em; /* Reserve space */
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.error-message {
+    color: var(--error-color);
+}
+
+.success-message {
+    color: var(--success-color);
+}
+
+.error-message.show, .success-message.show {
+    opacity: 1;
+}
+
+.auth-footer {
+    margin-top: 25px;
+    font-size: 0.9em;
+    color: #666;
+}
+
+.auth-footer a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.auth-footer a:hover {
+    color: #388e3c;
+    text-decoration: underline;
+}
+
+/* Animations */
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+.auth-box {
+    animation: fadeInScale 0.6s ease-out forwards;
+}

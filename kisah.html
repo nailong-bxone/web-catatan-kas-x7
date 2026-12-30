@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="profile" href="https://gmpg.org/xfn/11"> 
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <title>PCM Cluring</title>
+    <style>
+body {
+  background-color: #ffffff;
+  font-family: sans-serif;
+}
+ 
+.content {
+  grid-area: content;
+}
+ 
+.sidebar {
+  grid-area: sidebar;
+  background: linear-gradient(
+    to right,
+    rgba(200, 107, 142, 1),
+    rgba(218, 105, 250, 1),
+    rgba(110, 125, 253, 1)
+  );
+  justify-content: center;
+}
+ 
+.footer {
+  grid-area: footer;
+  background: rgba(107, 139, 253, 0.861);
+}
+ 
+.container {
+  font-size: 1.5em;
+  width: 100%;
+  height: 100;
+  height: 100vh;
+  display: grid;
+  grid-template-areas: 'sidebar' 'content' 'footer';
+  grid-template-columns: 1fr;
+  grid-template-rows: 130px 800px 250px;
+}
+ 
+.content,
+.sidebar,
+.footer {
+  padding: 1em;
+}
+ 
+nav ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+}
+ 
+nav li {
+  list-style: none;
+  padding: 1em 0;
+}
+ 
+nav li a {
+  color: white;
+  font-weight: 700;
+  opacity: 0.6;
+  text-decoration: none;
+  transition: 0.3s;
+}
+ 
+nav li a:hover {
+  opacity: 1;
+}
+ 
+.hero {
+  max-width: 90 px;
+  margin: 0 auto;
+  text-align: center;
+}
+ 
+.hero img {
+  width: 200px;
+}
+ 
+.hero h1 {
+  font-size: 2em;
+  font-weight: 300;
+  color: #373046;
+}
+ 
+.hero p {
+  font-weight: 300;
+  line-height: 1.3em;
+  color: #98abad;
+}
+
+.image-container{
+    position: absolute;
+    top: 25%;
+    right: 100px;
+    width: 400px;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.image-container img{
+    width: 100%;
+    height: 100%;
+    color: white;
+}
+ 
+.action-btn {
+  display: inline-block;
+  text-decoration: none;
+  color: white;
+  font-weight: 700;
+  background: #567bfb;
+  padding: 0.5em 2em;
+  border-radius: 60px;
+  margin: 1em 0;
+  transition: 0.3s;
+}
+ 
+footer ul {
+  max-width: 640px;
+  margin: 2em auto;
+  padding: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: row;
+}
+ 
+footer ul li {
+  list-style: none;
+  align-self: flex-end;
+}
+ 
+footer ul li a {
+  text-decoration: none;
+  color: #c1c6ce;
+}
+ 
+footer ul li img {
+  width: 30%;
+}
+ 
+footer p {
+  font-size: 0.8em;
+}
+ 
+@media (min-width: 1040px) {
+  .container {
+    grid-template-areas: 'sidebar content' 'sidebar footer';
+    grid-template-rows: 1fr auto;
+    grid-template-columns: 300px 1f;
+  }
+ 
+  nav ul {
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+  }
+ 
+  .sidebar {
+    background: linear-gradient(
+      rgba(200, 107, 142, 1),
+      rgba(218, 105, 250, 1),
+      rgba(110, 125, 253, 1)
+    );
+    padding-top: 10em;
+  }
+ 
+  .hero {
+    text-align: left;
+    margin: 7em 0;
+  }
+ 
+  .hero img {
+    width: 200px;
+    float: right;
+  }
+ 
+  .hero h1 {
+    font-size: 3em;
+  }
+ 
+  .hero p {
+    width: 60%;
+  }
+ 
+  footer ul {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1em 0;
+  }
+ 
+  footer ul li a img {
+    width: 25%;
+  }
+}
+
+.hero-content p{
+  color: #605c6aae;
+}
+
+img{
+  width: 50%;
+}
+
+
+
+    </style>
+  </head>
+  <body>
+    <button type="button" class="btn-close" herf="https://www.google.co.id/?hl=i"></button>
+    <div class="container">
+      <div class="sidebar">
+        <nav>
+          <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="file:///D:/File%20Faim/duo%20kece/pcm2.html">Portofolio</a></li>
+            <li><a href="file:///D:/File%20Faim/duo%20kece/pcm3.html">About</a></li>
+            <li><a href="file:///D:/File%20Faim/duo%20kece/pcm4.html">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+      <main class="content">
+        <section class="hero">
+          <img src="pcm2.PNG" alt="" />
+          <div class="hero-content">
+            <h1>PCM Cluring</h1>
+            <br />
+            <h2>Pimpinan Cabang Muhammadiyah Cluring, Banyuwangi, Jawa Timur</h2>
+            <br /><br />
+            <div class="row">
+              <div class="footer1">
+                <footer>
+                  <ul>
+                    <li class="nav-item">
+                      <img src="pdm.jpg" alt="">
+                      <a class="nav-link active" aria-current="page" href="https://www.facebook.com/profile.php?id=100070559379216">PDM Banyuwangi</a>
+                    </li>
+                    <li class="nav-item">
+                      <img src="pgsm.png" alt="">
+                      <a class="nav-link" href="https://www.facebook.com/profile.php?id=100069920430920">Pengusaha Muhammadiyah</a>
+                    </li>
+                    <li class="nav-item">
+                      <img src="insat.jpg" alt="">
+                      <a class="nav-link" href="https://www.facebook.com/insat.muhammadiyah?locale=id_ID">PP Insat Muhammadiyah</a>
+                    </li>
+                    <li class="nav-item">
+                      <img src="at2.jpg" alt="">
+                      <a class="nav-link" href="https://www.facebook.com/profile.php?id=100073676361888&locale=id_ID">At-Cluring</a>
+                    </li>
+                  </ul>
+                </footer>
+              </div>
+            </div>
+            <br>
+              <!--modal-->
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">Kunjungi
+        </button>
+                  <div class="modal" tabindex="-1"  id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel">
+                      <div class="modal-dialog">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h5 class="modal-title">Modal title</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                          </div>
+                          <div class="modal-body">
+                            <table>
+                              <tr>
+                                  <td>Email</td>
+                                  <td><input type="email"></td>
+                              </tr>
+                              <tr>
+                                  <td>pass</td>
+                                  <td><input type="password"></td>
+                              </tr>
+                                  <td><p>Sumbit</p></td>
+                                  <td><input type="checkbox"></td>
+                            </table>
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="button"  class="btn btn-primary" data-bs-target="data">Save changes</button>
+                          </div>
+                        </div>
+                      </div>
+                   </div>
+              <!--end modal-->
+          </div>
+        </section>
+      </main>
+      <div class="footer">
+        <footer>
+          <ul>
+            <li class="nav-item">
+              <img src="ig.png" alt="">
+              <a class="nav-link active" aria-current="page" href="https://www.instagram.com/pcmcluring/">Instagam</a>
+            </li>
+            <li class="nav-item">
+              <img src="facebook.png" alt="">
+              <a class="nav-link" href="https://m.facebook.com/profile.php?id=61550531007062&eav=AfYxQScVkC78e18MfvMk8tbJqsjcsI05RUbJu8KV4BXDmtUC-sQv6STCwHKHaDOry2I&tsid=0.2754603958467059&source=result">Facebook</a>
+            </li>
+            <li class="nav-item">
+              <img src="twt2.png" alt="">
+              <a class="nav-link" href="#">Twitter</a>
+            </li>
+            <li class="nav-item">
+              <img src="tele2.png" alt="">
+              <a class="nav-link" href="#">Telegam</a>
+            </li>
+          </ul>
+        </footer>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+  </body>
+</html>

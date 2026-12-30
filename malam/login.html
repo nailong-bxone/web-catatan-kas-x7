@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard Authentication</title>
+    <link rel="stylesheet" href="logincs.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box" id="loginBox">
+            <div class="auth-header">
+                <i class="fas fa-lock"></i>
+                <h2>Admin Login</h2>
+            </div>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="loginUsername">Username</label>
+                    <input type="text" id="loginUsername" placeholder="Enter your username" required>
+                </div>
+                <div class="input-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="auth-button">Login</button>
+                <p id="loginErrorMessage" class="error-message"></p>
+            </form>
+            <p class="auth-footer">Don't have an account? <a href="#" id="showRegister">Register here</a></p>
+        </div>
+
+        <div class="auth-box" id="registerBox" style="display: none;">
+            <div class="auth-header">
+                <i class="fas fa-user-plus"></i>
+                <h2>Register Account</h2>
+            </div>
+            <form id="registerForm">
+                <div class="input-group">
+                    <label for="regUsername">Username</label>
+                    <input type="text" id="regUsername" placeholder="Choose a username" required>
+                </div>
+                <div class="input-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" placeholder="Create a password" required>
+                </div>
+                 <div class="input-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm your password" required>
+                </div>
+                <button type="submit" class="auth-button register-button">Register</button>
+                <p id="registerErrorMessage" class="error-message"></p>
+                <p id="registerSuccessMessage" class="success-message"></p>
+            </form>
+            <p class="auth-footer">Already have an account? <a href="#" id="showLogin">Login here</a></p>
+        </div>
+    </div>
+    <script src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Admin Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-cubes"></i>
+                <h1>Admin Panel</h1>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li class="nav-item active" data-page="overview">
+                        <a href="#"><i class="fas fa-tachometer-alt"></i> Overview</a>
+                    </li>
+                    <li class="nav-item" data-page="users">
+                        <a href="#"><i class="fas fa-users-cog"></i> User Management</a>
+                    </li>
+                    <li class="nav-item has-submenu">
+                        <a href="#"><i class="fas fa-cogs"></i> System Settings <i class="fas fa-chevron-down submenu-arrow"></i></a>
+                        <ul class="submenu">
+                            <li class="nav-item" data-page="general-settings"><a href="#">General</a></li>
+                            <li class="nav-item" data-page="security-settings"><a href="#">Security</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item" data-page="products">
+                        <a href="#"><i class="fas fa-box-open"></i> Product Management</a>
+                    </li>
+                    <li class="nav-item" data-page="orders">
+                        <a href="#"><i class="fas fa-shopping-cart"></i> Orders</a>
+                    </li>
+                    <li class="nav-item" data-page="reports">
+                        <a href="#"><i class="fas fa-chart-pie"></i> Reports & Analytics</a>
+                    </li>
+                    <li class="nav-item" data-page="messages">
+                        <a href="#"><i class="fas fa-envelope"></i> Messages <span class="badge">5</span></a>
+                    </li>
+                    <li class="nav-item" data-page="support">
+                        <a href="#"><i class="fas fa-life-ring"></i> Support Tickets</a>
+                    </li>
+                    <li class="nav-item" data-page="profile">
+                        <a href="#"><i class="fas fa-user-circle"></i> My Profile</a>
+                    </li>
+                    <li class="nav-item logout" id="logoutBtn">
+                        <a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar-btn"><i class="fas fa-bars"></i></button>
+                    <h2 id="pageTitle">Dashboard Overview</h2>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input type="text" placeholder="Search...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="user-menu">
+                        <img src="https://via.placeholder.com/40" alt="Admin Avatar" class="user-avatar">
+                        <span class="username">Admin User</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </header>
+
+            <section class="page-content active" id="overview">
+                <h3>Dashboard Overview</h3>
+                <div class="stats-grid">
+                    <div class="stat-card fade-in">
+                        <div class="icon-wrapper bg-primary"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="info">
+                            <p>Total Revenue</p>
+                            <h3>$52,145</h3>
+                            <span class="growth up"><i class="fas fa-arrow-up"></i> 12.5%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card fade-in delay-1">
+                        <div class="icon-wrapper bg-success"><i class="fas fa-users"></i></div>
+                        <div class="info">
+                            <p>New Users</p>
+                            <h3>1,200</h3>
+                            <span class="growth down"><i class="fas fa-arrow-down"></i> 3.2%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card fade-in delay-2">
+                        <div class="icon-wrapper bg-warning"><i class="fas fa-shopping-bag"></i></div>
+                        <div class="info">
+                            <p>Total Orders</p>
+                            <h3>8,750</h3>
+                            <span class="growth up"><i class="fas fa-arrow-up"></i> 8.1%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card fade-in delay-3">
+                        <div class="icon-wrapper bg-danger"><i class="fas fa-chart-line"></i></div>
+                        <div class="info">
+                            <p>Bounce Rate</p>
+                            <h3>28.5%</h3>
+                            <span class="growth down"><i class="fas fa-arrow-down"></i> 1.5%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-card fade-in">
+                        <h4>Sales Performance</h4>
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                    <div class="chart-card fade-in delay-1">
+                        <h4>User Acquisition</h4>
+                        <canvas id="userAcquisitionChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="recent-activity fade-in delay-2">
+                    <h4>Recent Activities</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Activity</th>
+                                <th>User</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2025-07-19 14:30</td>
+                                <td>New product added: "Smartwatch X"</td>
+                                <td>Admin John</td>
+                                <td><span class="status-badge success">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>2025-07-19 13:15</td>
+                                <td>Order #12345 processed</td>
+                                <td>System</td>
+                                <td><span class="status-badge info">Processing</span></td>
+                            </tr>
+                            <tr>
+                                <td>2025-07-19 11:00</td>
+                                <td>User "Jane Doe" registered</td>
+                                <td>Guest</td>
+                                <td><span class="status-badge success">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>2025-07-19 09:45</td>
+                                <td>Security alert: Login attempt from unknown IP</td>
+                                <td>System</td>
+                                <td><span class="status-badge danger">Warning</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="page-content" id="users">
+                <h3>User Management</h3>
+                <button class="btn btn-primary"><i class="fas fa-user-plus"></i> Add New User</button>
+                <div class="table-container fade-in">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>Alice Johnson</td>
+                                <td>alice@example.com</td>
+                                <td>Administrator</td>
+                                <td><span class="status-badge success">Active</span></td>
+                                <td>
+                                    <button class="btn-icon edit"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon delete"><i class="fas fa-trash-alt"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>Bob Williams</td>
+                                <td>bob@example.com</td>
+                                <td>Editor</td>
+                                <td><span class="status-badge info">Pending</span></td>
+                                <td>
+                                    <button class="btn-icon edit"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon delete"><i class="fas fa-trash-alt"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>Carol Davis</td>
+                                <td>carol@example.com</td>
+                                <td>Viewer</td>
+                                <td><span class="status-badge danger">Suspended</span></td>
+                                <td>
+                                    <button class="btn-icon edit"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon delete"><i class="fas fa-trash-alt"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="page-content" id="general-settings">
+                <h3>General Settings</h3>
+                <div class="settings-form fade-in">
+                    <div class="form-group">
+                        <label for="siteName">Site Name:</label>
+                        <input type="text" id="siteName" value="My Admin Dashboard">
+                    </div>
+                    <div class="form-group">
+                        <label for="timezone">Timezone:</label>
+                        <select id="timezone">
+                            <option value="WIB">WIB (GMT+7)</option>
+                            <option value="WITA">WITA (GMT+8)</option>
+                            <option value="WIT">WIT (GMT+9)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" checked> Enable Notifications
+                        </label>
+                    </div>
+                    <button class="btn btn-primary">Save Changes</button>
+                </div>
+            </section>
+
+            <section class="page-content" id="security-settings">
+                <h3>Security Settings</h3>
+                <div class="settings-form fade-in">
+                    <div class="form-group">
+                        <label>Password Policy:</label>
+                        <p>Password must be at least 8 characters long, include uppercase, lowercase, numbers, and symbols.</p>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox"> Enable Two-Factor Authentication (2FA)
+                        </label>
+                    </div>
+                    <button class="btn btn-primary">Update Security</button>
+                </div>
+            </section>
+
+            <section class="page-content" id="products">
+                <h3>Product Management</h3>
+                <p>Manage your e-commerce products here. Add, edit, or remove items.</p>
+                <button class="btn btn-success"><i class="fas fa-plus-circle"></i> Add New Product</button>
+            </section>
+
+            <section class="page-content" id="orders">
+                <h3>Orders</h3>
+                <p>View and manage all customer orders.</p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#ORD001</td>
+                                <td>Anna Lee</td>
+                                <td>2025-07-18</td>
+                                <td>$120.00</td>
+                                <td><span class="status-badge success">Completed</span></td>
+                                <td><button class="btn-icon view"><i class="fas fa-eye"></i></button></td>
+                            </tr>
+                            <tr>
+                                <td>#ORD002</td>
+                                <td>Mark Chen</td>
+                                <td>2025-07-17</td>
+                                <td>$75.50</td>
+                                <td><span class="status-badge info">Shipped</span></td>
+                                <td><button class="btn-icon view"><i class="fas fa-eye"></i></button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="page-content" id="reports">
+                <h3>Reports & Analytics</h3>
+                <p>Comprehensive reports on sales, user activity, and system performance.</p>
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <h4>Revenue Growth</h4>
+                        <canvas id="revenueGrowthChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="page-content" id="messages">
+                <h3>Messages</h3>
+                <p>Here you can view and respond to messages from users.</p>
+                <div class="message-list">
+                    <div class="message-item">
+                        <div class="sender">John Doe</div>
+                        <div class="subject">Inquiry about product X</div>
+                        <div class="date">2025-07-19</div>
+                    </div>
+                    <div class="message-item">
+                        <div class="sender">Jane Smith</div>
+                        <div class="subject">Issue with order #123</div>
+                        <div class="date">2025-07-18</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="page-content" id="support">
+                <h3>Support Tickets</h3>
+                <p>Manage customer support requests.</p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Subject</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#SUP001</td>
+                                <td>Broken Link</td>
+                                <td>Peter Parker</td>
+                                <td><span class="status-badge danger">Open</span></td>
+                                <td>2025-07-19</td>
+                            </tr>
+                            <tr>
+                                <td>#SUP002</td>
+                                <td>Payment Error</td>
+                                <td>Mary Jane</td>
+                                <td><span class="status-badge success">Closed</span></td>
+                                <td>2025-07-17</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="page-content" id="profile">
+                <h3>My Profile</h3>
+                <div class="profile-info fade-in">
+                    <div class="profile-avatar-large">
+                        <img src="https://via.placeholder.com/150" alt="Admin Profile Avatar">
+                    </div>
+                    <h4>Admin User</h4>
+                    <p><strong>Email:</strong> admin@yourcompany.com</p>
+                    <p><strong>Role:</strong> Super Administrator</p>
+                    <button class="btn btn-secondary">Edit Profile</button>
+                    <button class="btn btn-danger">Change Password</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

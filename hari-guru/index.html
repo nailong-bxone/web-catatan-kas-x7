@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remote Server</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#05070c',
+                            900: '#090d16',
+                            850: '#0e1422',
+                            800: '#131b2e',
+                            700: '#1e2942',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Variabel Tema Dinamis untuk Kustomisasi Aksen */
+        :root {
+            --accent-primary: #06b6d4;
+            --accent-primary-rgb: 6, 182, 212;
+            --accent-secondary: #10b981;
+            --accent-glow: rgba(6, 182, 212, 0.25);
+            --bg-main: #05070c;
+            --bg-panel: rgba(14, 20, 34, 0.72);
+            --border-glass: rgba(255, 255, 255, 0.08);
+        }
+
+        [data-accent="emerald"] {
+            --accent-primary: #10b981;
+            --accent-primary-rgb: 16, 185, 129;
+            --accent-glow: rgba(16, 185, 129, 0.25);
+        }
+
+        [data-accent="violet"] {
+            --accent-primary: #8b5cf6;
+            --accent-primary-rgb: 139, 92, 246;
+            --accent-glow: rgba(139, 92, 246, 0.25);
+        }
+
+        [data-accent="amber"] {
+            --accent-primary: #f59e0b;
+            --accent-primary-rgb: 245, 158, 11;
+            --accent-glow: rgba(245, 158, 11, 0.25);
+        }
+
+        [data-accent="rose"] {
+            --accent-primary: #f43f5e;
+            --accent-primary-rgb: 244, 63, 94;
+            --accent-glow: rgba(244, 63, 94, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 12% 15%, rgba(var(--accent-primary-rgb), 0.09) 0%, transparent 40%),
+                radial-gradient(circle at 88% 82%, rgba(139, 92, 246, 0.07) 0%, transparent 42%),
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        }
+
+        /* Glassmorphism Card */
+        .glass-panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+            transition: border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(var(--accent-primary-rgb), 0.32);
+        }
+
+        .glass-card-interactive:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 18px var(--accent-glow);
+        }
+
+        /* Utilitas Warna Aksen Dinamis */
+        .text-accent {
+            color: var(--accent-primary);
+        }
+
+        .bg-accent {
+            background-color: var(--accent-primary);
+        }
+
+        .bg-accent-soft {
+            background-color: rgba(var(--accent-primary-rgb), 0.14);
+        }
+
+        .border-accent {
+            border-color: var(--accent-primary);
+        }
+
+        .border-accent-soft {
+            border-color: rgba(var(--accent-primary-rgb), 0.35);
+        }
+
+        .shadow-accent-glow {
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(9, 13, 22, 0.8);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.22);
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(var(--accent-primary-rgb), 0.6);
+        }
+
+        /* Status Pulse Animation */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            70% { transform: scale(2.1); opacity: 0; }
+            100% { transform: scale(2.1); opacity: 0; }
+        }
+
+        .status-dot-pulse {
+            position: relative;
+        }
+
+        .status-dot-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 9999px;
+            background-color: currentColor;
+            animation: pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        /* Sidebar Transitions */
+        .sidebar-expanded {
+            width: 260px;
+        }
+
+        .sidebar-collapsed {
+            width: 78px;
+        }
+
+        .sidebar-collapsed .nav-label,
+        .sidebar-collapsed .sidebar-brand-text,
+        .sidebar-collapsed .sidebar-footer-details {
+            display: none;
+        }
+
+        .sidebar-collapsed .nav-item {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        /* Terminal CRT subtle scanline */
+        .terminal-crt {
+            background: radial-gradient(circle at center, #0a101d 0%, #04060b 100%);
+            position: relative;
+        }
+
+        .terminal-crt::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* Radial Gauge SVG */
+        .gauge-ring-circle {
+            transition: stroke-dashoffset 0.65s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Tab Transition */
+        .view-section {
+            animation: fadeSlideIn 0.28s ease-out;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Mobile Header Bar -->
+    <header class="lg:hidden glass-panel sticky top-0 z-40 px-4 py-3 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-3">
+            <button id="mobile-menu-btn" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 transition">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-accent-soft border border-accent-soft flex items-center justify-center text-accent">
+                    <i data-lucide="server" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm tracking-tight text-white server-name-display">NEXUS-NODE-01</h1>
+                    <p class="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> ONLINE
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="openCommandPalette()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300" title="Command Palette (Ctrl+K)">
+                <i data-lucide="search" class="w-4 h-4"></i>
+            </button>
+            <button onclick="openAddServiceModal()" class="p-2 rounded-xl bg-accent text-slate-950 font-semibold">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar-expanded fixed lg:sticky top-0 left-0 h-screen z-50 glass-panel border-r border-white/10 flex flex-col justify-between transition-all duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+        <!-- Brand & Collapse Toggle -->
+        <div>
+            <div class="h-16 px-4 flex items-center justify-between border-b border-white/10">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl bg-accent-soft border border-accent-soft flex items-center justify-center text-accent shrink-0 shadow-accent-glow">
+                        <i data-lucide="cpu" class="w-5 h-5"></i>
+                    </div>
+                    <div class="sidebar-brand-text truncate">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-base tracking-tight text-white server-name-display">NEXUS-NODE-01</span>
+                        </div>
+                        <span class="text-[11px] font-mono text-slate-400 block">Proxmox VE 8.2 • Homelab</span>
+                    </div>
+                </div>
+                <button id="collapse-sidebar-btn" class="hidden lg:flex p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition" title="Lipat Sidebar">
+                    <i data-lucide="panel-left-close" class="w-4 h-4" id="collapse-icon"></i>
+                </button>
+                <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-3 space-y-1.5 mt-2">
+                <button onclick="switchTab('overview')" data-tab="overview" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-accent-soft text-accent border border-accent-soft">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                    <span class="nav-label truncate">Ringkasan Sistem</span>
+                </button>
+
+                <button onclick="switchTab('apps')" data-tab="apps" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition border border-transparent">
+                    <i data-lucide="grid" class="w-4 h-4 shrink-0"></i>
+                    <span class="nav-label truncate">Layanan & Aplikasi</span>
+                    <span id="nav-badge-apps" class="nav-label ml-auto text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-slate-300">12</span>
+                </button>
+
+                <button onclick="switchTab('containers')" data-tab="containers" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition border border-transparent">
+                    <i data-lucide="boxes" class="w-4 h-4 shrink-0"></i>
+                    <span class="nav-label truncate">Docker & VM</span>
+                    <span id="nav-badge-docker" class="nav-label ml-auto text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">9/10</span>
+                </button>
+
+                <button onclick="switchTab('storage')" data-tab="storage" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition border border-transparent">
+                    <i data-lucide="hard-drive" class="w-4 h-4 shrink-0"></i>
+                    <span class="nav-label truncate">Storage & ZFS Pool</span>
+                </button>
+
+                <button onclick="switchTab('network')" data-tab="network" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition border border-transparent">
+                    <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+                    <span class="nav-label truncate">Jaringan & Pi-hole</span>
+                </button>
+
+                <button onclick="switchTab('terminal')" data-tab="terminal" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition border border-transparent">
+                    <i data-lucide="terminal" class="w-4 h-4 shrink-0"></i>
+                    <span class="nav-label truncate">Web SSH Terminal</span>
+                </button>
+
+                <button onclick="switchTab('settings')" data-tab="settings" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition border border-transparent">
+                    <i data-lucide="sliders" class="w-4 h-4 shrink-0"></i>
+                    <span class="nav-label truncate">Pengaturan & Tema</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Sidebar Bottom Hardware Summary -->
+        <div class="p-3 border-t border-white/10">
+            <div class="p-3 rounded-xl bg-obsidian-950/70 border border-white/5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 text-emerald-400 status-dot-pulse shrink-0"></div>
+                    <div class="sidebar-footer-details overflow-hidden">
+                        <p class="text-xs font-semibold text-white truncate">Cluster Sehat (99.98%)</p>
+                        <p id="sidebar-uptime" class="text-[11px] font-mono text-slate-400 truncate">Up: 42h 18j 09m</p>
+                    </div>
+                </div>
+                <div class="sidebar-footer-details mt-3 pt-2.5 border-t border-white/5 space-y-1.5 text-[11px] font-mono text-slate-400">
+                    <div class="flex justify-between">
+                        <span>IP Lokal:</span>
+                        <span class="text-slate-200">192.168.1.100</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Load Avg:</span>
+                        <span id="sidebar-load" class="text-accent">0.84, 0.76, 0.69</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 flex flex-col">
+        <!-- Top Desktop Header Bar -->
+        <header class="hidden lg:flex h-16 glass-panel border-b border-white/10 px-6 items-center justify-between sticky top-0 z-30">
+            <div class="flex items-center gap-4">
+                <div>
+                    <h2 id="page-title" class="text-base font-semibold text-white">Ringkasan Sistem & Telemetri</h2>
+                    <p class="text-xs text-slate-400 font-mono">Linux 6.8.12-2-pve • AMD Ryzen 9 7950X (32 Threads) • 128GB ECC DDR5</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- Quick Search Button -->
+                <button onclick="openCommandPalette()" class="flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-obsidian-950/80 border border-white/10 hover:border-accent-soft text-slate-400 hover:text-slate-200 text-xs transition">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-accent"></i>
+                    <span>Cari layanan, container, perintah...</span>
+                    <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white/5 rounded border border-white/10 text-slate-300">Ctrl K</kbd>
+                </button>
+
+                <!-- Live Telemetry Indicator -->
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span id="refresh-rate-badge">LIVE 1.0s</span>
+                </div>
+
+                <!-- Clock -->
+                <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-slate-300" id="header-clock">
+                    00:00:00 WIB
+                </div>
+
+                <!-- Quick Add Service -->
+                <button onclick="openAddServiceModal()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-accent text-slate-950 font-semibold text-xs hover:opacity-90 transition shadow-accent-glow">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Tambah Layanan</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Viewport -->
+        <div class="p-4 sm:p-6 max-w-[1600px] w-full mx-auto space-y-6">
+
+            <!-- ========================================================= -->
+            <!-- VIEW 1: RINGKASAN SISTEM (OVERVIEW)                       -->
+            <!-- ========================================================= -->
+            <section id="view-overview" class="view-section space-y-6">
+                <!-- Top Hardware Info Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+                    <div class="glass-panel rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                            <span>Hostname</span>
+                            <i data-lucide="server" class="w-3.5 h-3.5 text-accent"></i>
+                        </div>
+                        <p class="font-mono text-sm font-semibold text-white truncate server-name-display">NEXUS-NODE-01</p>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                            <span>Uptime Server</span>
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        </div>
+                        <p id="stat-uptime" class="font-mono text-sm font-semibold text-emerald-400 truncate">42h 18j 09m</p>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                            <span>IP Lokal / WireGuard</span>
+                            <i data-lucide="network" class="w-3.5 h-3.5 text-accent"></i>
+                        </div>
+                        <p class="font-mono text-sm font-semibold text-white truncate">192.168.1.100</p>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                            <span>IP Publik (ISP)</span>
+                            <i data-lucide="globe" class="w-3.5 h-3.5 text-violet-400"></i>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <p id="public-ip-text" class="font-mono text-sm font-semibold text-slate-200 truncate">103.147.•••.82</p>
+                            <button onclick="togglePublicIp()" class="text-slate-400 hover:text-white" title="Tampilkan/Sembunyikan IP">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                            <span>Konsumsi Daya</span>
+                            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+                        </div>
+                        <p id="stat-power" class="font-mono text-sm font-semibold text-amber-300">118.4 Watt</p>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                            <span>Suhu Paket CPU</span>
+                            <i data-lucide="thermometer" class="w-3.5 h-3.5 text-rose-400"></i>
+                        </div>
+                        <p id="stat-temp-top" class="font-mono text-sm font-semibold text-white">48.5 °C</p>
+                    </div>
+                </div>
+
+                <!-- 4 Radial Gauges: CPU, RAM, ZFS Storage, GPU -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <!-- CPU Gauge -->
+                    <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
+                        <div class="space-y-1.5">
+                            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">CPU Utilization</span>
+                            <div class="flex items-baseline gap-2">
+                                <h3 id="gauge-cpu-val" class="text-3xl font-bold font-mono text-white">24%</h3>
+                                <span id="gauge-cpu-freq" class="text-xs font-mono text-accent">4.25 GHz</span>
+                            </div>
+                            <p class="text-xs text-slate-400">Ryzen 9 7950X • 32 vCPU</p>
+                            <div class="pt-1 flex items-center gap-2 text-[11px] font-mono text-slate-300">
+                                <span class="px-2 py-0.5 rounded bg-white/5">User: <b id="cpu-user">18%</b></span>
+                                <span class="px-2 py-0.5 rounded bg-white/5">Sys: <b id="cpu-sys">6%</b></span>
+                            </div>
+                        </div>
+                        <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                            <svg class="w-24 h-24" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.08)" stroke-width="9" fill="none" />
+                                <circle id="gauge-cpu-ring" class="gauge-ring-circle" cx="50" cy="50" r="40" stroke="var(--accent-primary)" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="251.2" stroke-dashoffset="190" />
+                            </svg>
+                            <i data-lucide="cpu" class="w-6 h-6 text-accent absolute"></i>
+                        </div>
+                    </div>
+
+                    <!-- RAM Gauge -->
+                    <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
+                        <div class="space-y-1.5">
+                            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Memory (ECC DDR5)</span>
+                            <div class="flex items-baseline gap-2">
+                                <h3 id="gauge-ram-val" class="text-3xl font-bold font-mono text-white">62%</h3>
+                                <span id="gauge-ram-gb" class="text-xs font-mono text-emerald-400">79.4 / 128 GB</span>
+                            </div>
+                            <p class="text-xs text-slate-400">ZFS ARC Cache: 34.2 GB</p>
+                            <div class="pt-1 flex items-center gap-2 text-[11px] font-mono text-slate-300">
+                                <span class="px-2 py-0.5 rounded bg-white/5">Swap: <b>0.4 GB</b></span>
+                            </div>
+                        </div>
+                        <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                            <svg class="w-24 h-24" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.08)" stroke-width="9" fill="none" />
+                                <circle id="gauge-ram-ring" class="gauge-ring-circle" cx="50" cy="50" r="40" stroke="#10b981" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="251.2" stroke-dashoffset="95" />
+                            </svg>
+                            <i data-lucide="memory-stick" class="w-6 h-6 text-emerald-400 absolute"></i>
+                        </div>
+                    </div>
+
+                    <!-- ZFS Storage Gauge -->
+                    <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
+                        <div class="space-y-1.5">
+                            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">ZFS Storage Pool</span>
+                            <div class="flex items-baseline gap-2">
+                                <h3 id="gauge-disk-val" class="text-3xl font-bold font-mono text-white">58%</h3>
+                                <span class="text-xs font-mono text-violet-400">13.9 / 24 TB</span>
+                            </div>
+                            <p class="text-xs text-slate-400">RAIDZ1 • Scrub: OK (0 err)</p>
+                            <div class="pt-1 flex items-center gap-2 text-[11px] font-mono text-slate-300">
+                                <span class="px-2 py-0.5 rounded bg-white/5">R: <b id="disk-read">142 MB/s</b></span>
+                            </div>
+                        </div>
+                        <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                            <svg class="w-24 h-24" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.08)" stroke-width="9" fill="none" />
+                                <circle id="gauge-disk-ring" class="gauge-ring-circle" cx="50" cy="50" r="40" stroke="#8b5cf6" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="251.2" stroke-dashoffset="105" />
+                            </svg>
+                            <i data-lucide="database" class="w-6 h-6 text-violet-400 absolute"></i>
+                        </div>
+                    </div>
+
+                    <!-- GPU / Transcoding Gauge -->
+                    <div class="glass-panel rounded-2xl p-5 flex items-center justify-between">
+                        <div class="space-y-1.5">
+                            <span class="text-xs font-medium uppercase tracking-wider text-slate-400">GPU / Media Engine</span>
+                            <div class="flex items-baseline gap-2">
+                                <h3 id="gauge-gpu-val" class="text-3xl font-bold font-mono text-white">18%</h3>
+                                <span id="gauge-gpu-temp" class="text-xs font-mono text-amber-400">41°C</span>
+                            </div>
+                            <p class="text-xs text-slate-400">Intel Arc A380 • AV1/NVENC</p>
+                            <div class="pt-1 flex items-center gap-2 text-[11px] font-mono text-slate-300">
+                                <span class="px-2 py-0.5 rounded bg-white/5">VRAM: <b>1.8 / 6 GB</b></span>
+                            </div>
+                        </div>
+                        <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                            <svg class="w-24 h-24" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.08)" stroke-width="9" fill="none" />
+                                <circle id="gauge-gpu-ring" class="gauge-ring-circle" cx="50" cy="50" r="40" stroke="#f59e0b" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="251.2" stroke-dashoffset="205" />
+                            </svg>
+                            <i data-lucide="tv" class="w-6 h-6 text-amber-400 absolute"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-Time Telemetry Charts (HTML5 Canvas) -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- CPU, RAM & Temperature Telemetry Chart -->
+                    <div class="glass-panel rounded-2xl p-5 flex flex-col">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                                    <i data-lucide="activity" class="w-4 h-4 text-accent"></i>
+                                    Telemetri Beban Sistem & Suhu (Real-Time)
+                                </h3>
+                                <p class="text-xs text-slate-400">Riwayat 60 detik terakhir (sampling per detik)</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-xs font-mono">
+                                <span class="flex items-center gap-1.5 text-slate-300">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-accent"></span> CPU
+                                </span>
+                                <span class="flex items-center gap-1.5 text-slate-300">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> RAM
+                                </span>
+                                <span class="flex items-center gap-1.5 text-slate-300">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Temp (°C)
+                                </span>
+                            </div>
+                        </div>
+                        <div class="relative w-full h-56 bg-obsidian-950/60 rounded-xl border border-white/5 p-2">
+                            <canvas id="systemChart" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Network I/O Throughput Chart -->
+                    <div class="glass-panel rounded-2xl p-5 flex flex-col">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                                    <i data-lucide="arrow-up-down" class="w-4 h-4 text-violet-400"></i>
+                                    Trafik Jaringan — Interface bond0 (2.5GbE)
+                                </h3>
+                                <p class="text-xs text-slate-400">Throughput Download (RX) & Upload (TX)</p>
+                            </div>
+                            <div class="flex items-center gap-4 text-xs font-mono">
+                                <span class="text-cyan-400 flex items-center gap-1">
+                                    <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                                    <b id="net-rx-now">148.2 Mbps</b>
+                                </span>
+                                <span class="text-violet-400 flex items-center gap-1">
+                                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                                    <b id="net-tx-now">42.6 Mbps</b>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="relative w-full h-56 bg-obsidian-950/60 rounded-xl border border-white/5 p-2">
+                            <canvas id="networkChart" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pinned Quick Launcher & Recent System Events -->
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+                    <!-- Pinned Services (2 Cols) -->
+                    <div class="xl:col-span-2 glass-panel rounded-2xl p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="rocket" class="w-4 h-4 text-accent"></i>
+                                <h3 class="text-sm font-semibold text-white">Akses Cepat Layanan Homelab</h3>
+                            </div>
+                            <button onclick="switchTab('apps')" class="text-xs text-accent hover:underline flex items-center gap-1">
+                                Lihat Semua (<span id="overview-service-count">12</span>) <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div id="overview-services-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                            <!-- Diisi secara dinamis oleh JS -->
+                        </div>
+                    </div>
+
+                    <!-- Live Syslog / Event Feed (1 Col) -->
+                    <div class="glass-panel rounded-2xl p-5 flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="bell-ring" class="w-4 h-4 text-amber-400"></i>
+                                <h3 class="text-sm font-semibold text-white">Log Kejadian Sistem</h3>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-400">journald</span>
+                        </div>
+                        <div id="system-events-feed" class="space-y-2.5 overflow-y-auto max-h-[290px] pr-1 font-mono text-xs">
+                            <!-- Diisi secara dinamis oleh JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 2: LAYANAN & APLIKASI (APP LAUNCHER)                 -->
+            <!-- ========================================================= -->
+            <section id="view-apps" class="view-section hidden space-y-5">
+                <!-- Filter & Search Controls -->
+                <div class="glass-panel rounded-2xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-2" id="service-category-filters">
+                        <button onclick="filterServices('all')" data-cat="all" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-accent text-slate-950 font-semibold transition">Semua</button>
+                        <button onclick="filterServices('Infrastructure')" data-cat="Infrastructure" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 hover:bg-white/10 transition">Infrastruktur</button>
+                        <button onclick="filterServices('Media')" data-cat="Media" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 hover:bg-white/10 transition">Media & Foto</button>
+                        <button onclick="filterServices('Network')" data-cat="Network" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 hover:bg-white/10 transition">Jaringan & DNS</button>
+                        <button onclick="filterServices('Storage')" data-cat="Storage" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 hover:bg-white/10 transition">Storage & Cloud</button>
+                        <button onclick="filterServices('Automation')" data-cat="Automation" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 hover:bg-white/10 transition">Otomasi & Keamanan</button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <div class="relative flex-1 md:w-64">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input id="service-search-input" type="text" oninput="renderServicesGrid()" placeholder="Filter nama atau port..." class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs text-white focus:outline-none focus:border-accent">
+                        </div>
+                        <button onclick="pingAllServices()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 flex items-center gap-1.5 shrink-0" title="Uji Latensi Semua Layanan">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-accent"></i>
+                            <span class="hidden sm:inline">Ping Semua</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Services Grid -->
+                <div id="full-services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- Dirender oleh JS -->
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 3: DOCKER CONTAINER & VM MANAGER                     -->
+            <!-- ========================================================= -->
+            <section id="view-containers" class="view-section hidden space-y-5">
+                <!-- Docker Summary Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="play-circle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">Container Berjalan</p>
+                            <p id="docker-stat-running" class="text-xl font-bold font-mono text-white">9</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+                            <i data-lucide="stop-circle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">Berhenti / Exited</p>
+                            <p id="docker-stat-stopped" class="text-xl font-bold font-mono text-white">1</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
+                            <i data-lucide="cpu" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">Total VM (QEMU/KVM)</p>
+                            <p class="text-xl font-bold font-mono text-white">3 Aktif</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-violet-500/15 text-violet-400 flex items-center justify-center">
+                            <i data-lucide="layers" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">Docker Images</p>
+                            <p class="text-xl font-bold font-mono text-white">24 (18.4 GB)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Container & VM Table -->
+                <div class="glass-panel rounded-2xl overflow-hidden">
+                    <div class="p-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-semibold text-white">Manajer Workload (Docker Engine & Proxmox QEMU)</h3>
+                            <p class="text-xs text-slate-400">Kontrol siklus hidup container, pantau penggunaan resource, dan inspeksi log secara langsung</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="container-status-filter" onchange="renderContainersTable()" class="px-3 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-accent">
+                                <option value="all">Semua Status</option>
+                                <option value="running">Running</option>
+                                <option value="exited">Exited / Stopped</option>
+                                <option value="paused">Paused</option>
+                            </select>
+                            <button onclick="batchStartStopped()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-medium transition">
+                                Jalankan Semua
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/10 text-[11px] font-mono uppercase text-slate-400 bg-obsidian-950/50">
+                                    <th class="py-3 px-4">Nama Workload</th>
+                                    <th class="py-3 px-4">Tipe / Image</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4">Port Mapping</th>
+                                    <th class="py-3 px-4">CPU</th>
+                                    <th class="py-3 px-4">RAM</th>
+                                    <th class="py-3 px-4 text-right">Aksi Kontrol</th>
+                                </tr>
+                            </thead>
+                            <tbody id="containers-table-body" class="divide-y divide-white/5 text-xs">
+                                <!-- Dirender oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 4: STORAGE & ZFS RAID HEALTH                         -->
+            <!-- ========================================================= -->
+            <section id="view-storage" class="view-section hidden space-y-5">
+                <!-- ZFS Pool Banner -->
+                <div class="glass-panel rounded-2xl p-5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/10">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400 shrink-0">
+                                <i data-lucide="database" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2.5">
+                                    <h3 class="text-base font-bold text-white">ZFS Pool: tank-raidz1</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ONLINE • HEALTHY</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1">Konfigurasi: 4x 8TB Enterprise HDD (RAIDZ1) + 1TB NVMe L2ARC Cache • Kompresi: lz4 (Ratio 1.38x)</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="triggerZfsScrub()" id="zfs-scrub-btn" class="px-4 py-2 rounded-xl bg-accent-soft hover:bg-accent/25 border border-accent-soft text-accent text-xs font-semibold flex items-center gap-2 transition">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                <span>Mulai ZFS Scrub</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Storage Partition Bars -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+                        <div class="p-4 rounded-xl bg-obsidian-950/60 border border-white/5 space-y-2">
+                            <div class="flex justify-between text-xs">
+                                <span class="font-medium text-slate-200">/tank/media (Plex & Immich)</span>
+                                <span class="font-mono text-accent">9.4 TB / 14.0 TB</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-accent rounded-full" style="width: 67%"></div>
+                            </div>
+                            <p class="text-[11px] font-mono text-slate-400">67% Terpakai • Snapshot harian aktif</p>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-obsidian-950/60 border border-white/5 space-y-2">
+                            <div class="flex justify-between text-xs">
+                                <span class="font-medium text-slate-200">/tank/nextcloud (Cloud Pribadi)</span>
+                                <span class="font-mono text-emerald-400">2.8 TB / 6.0 TB</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-400 rounded-full" style="width: 46%"></div>
+                            </div>
+                            <p class="text-[11px] font-mono text-slate-400">46% Terpakai • Enkripsi AES-256</p>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-obsidian-950/60 border border-white/5 space-y-2">
+                            <div class="flex justify-between text-xs">
+                                <span class="font-medium text-slate-200">/nvme-vm (Proxmox VM & Docker)</span>
+                                <span class="font-mono text-violet-400">840 GB / 2.0 TB</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-violet-400 rounded-full" style="width: 42%"></div>
+                            </div>
+                            <p class="text-[11px] font-mono text-slate-400">42% Terpakai • PCIe Gen4 x4</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Physical Drives SMART Telemetry -->
+                <div class="glass-panel rounded-2xl p-5">
+                    <h3 class="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="hard-drive" class="w-4 h-4 text-accent"></i>
+                        Kesehatan Drive Fisik & Telemetri S.M.A.R.T.
+                    </h3>
+                    <div id="physical-drives-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        <!-- Dirender oleh JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 5: NETWORK & PI-HOLE DNS STATS                       -->
+            <!-- ========================================================= -->
+            <section id="view-network" class="view-section hidden space-y-5">
+                <!-- Pi-hole DNS Metrics -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-cyan-400">
+                        <p class="text-xs text-slate-400">Total Query DNS (24 Jam)</p>
+                        <h4 id="pihole-total-queries" class="text-2xl font-bold font-mono text-white mt-1">148,920</h4>
+                        <p class="text-[11px] text-cyan-400 mt-1 font-mono">42 klien aktif di jaringan</p>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-rose-500">
+                        <p class="text-xs text-slate-400">Iklan & Tracker Diblokir</p>
+                        <h4 id="pihole-blocked-queries" class="text-2xl font-bold font-mono text-rose-400 mt-1">36,412</h4>
+                        <p class="text-[11px] text-slate-400 mt-1 font-mono">Gravity list: 412,890 domain</p>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-amber-400">
+                        <p class="text-xs text-slate-400">Persentase Blokir</p>
+                        <h4 id="pihole-block-percent" class="text-2xl font-bold font-mono text-amber-400 mt-1">24.4%</h4>
+                        <p class="text-[11px] text-slate-400 mt-1 font-mono">Upstream: Unbound Recursive</p>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-emerald-400">
+                        <p class="text-xs text-slate-400">DNS Cache Hit Rate</p>
+                        <h4 class="text-2xl font-bold font-mono text-emerald-400 mt-1">68.2%</h4>
+                        <p class="text-[11px] text-emerald-400 mt-1 font-mono">Avg Latency: 1.4 ms</p>
+                    </div>
+                </div>
+
+                <!-- Connected LAN Clients Table -->
+                <div class="glass-panel rounded-2xl overflow-hidden">
+                    <div class="p-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-semibold text-white">Perangkat Terhubung di Jaringan Lokal (LAN / VLAN)</h3>
+                            <p class="text-xs text-slate-400">Pemantauan DHCP Lease, alamat MAC, dan konsumsi bandwidth real-time</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-accent-soft text-accent text-xs font-mono">Subnet: 192.168.1.0/24</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/10 text-[11px] font-mono uppercase text-slate-400 bg-obsidian-950/50">
+                                    <th class="py-3 px-4">Nama Perangkat</th>
+                                    <th class="py-3 px-4">Alamat IP</th>
+                                    <th class="py-3 px-4">MAC Address</th>
+                                    <th class="py-3 px-4">Antarmuka</th>
+                                    <th class="py-3 px-4">Unduh / Unggah</th>
+                                    <th class="py-3 px-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lan-clients-body" class="divide-y divide-white/5 text-xs font-mono">
+                                <!-- Dirender oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 6: INTERACTIVE WEB SSH TERMINAL                      -->
+            <!-- ========================================================= -->
+            <section id="view-terminal" class="view-section hidden space-y-4">
+                <div class="glass-panel rounded-2xl overflow-hidden border border-white/15 flex flex-col h-[560px]">
+                    <!-- Terminal Window Header -->
+                    <div class="bg-obsidian-900 px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <span class="ml-2 text-xs font-mono text-slate-300">root@nexus-node-01: ~ (zsh • SSH TLS 1.3)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="runTerminalQuickCmd('neofetch')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-[11px] font-mono text-slate-300">neofetch</button>
+                            <button onclick="runTerminalQuickCmd('htop')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-[11px] font-mono text-slate-300">htop</button>
+                            <button onclick="runTerminalQuickCmd('docker ps')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-[11px] font-mono text-slate-300">docker ps</button>
+                            <button onclick="runTerminalQuickCmd('df -h')" class="px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-[11px] font-mono text-slate-300">df -h</button>
+                            <button onclick="clearTerminal()" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-[11px] font-mono text-rose-300">clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Terminal Output Viewport -->
+                    <div id="terminal-output" class="terminal-crt flex-1 p-4 overflow-y-auto font-mono text-xs sm:text-sm text-slate-200 space-y-2 leading-relaxed" onclick="document.getElementById('terminal-input').focus()">
+                        <div class="text-emerald-400">Selamat datang di NexusCore Web SSH Console v2.4.0 (Proxmox VE 8.2.4)</div>
+                        <div class="text-slate-400">Ketik <span class="text-accent font-semibold">'help'</span> untuk melihat daftar perintah diagnostik server yang tersedia.</div>
+                    </div>
+
+                    <!-- Terminal Prompt Input -->
+                    <form id="terminal-form" class="bg-obsidian-950 px-4 py-3 border-t border-white/10 flex items-center gap-2 font-mono text-xs sm:text-sm">
+                        <span class="text-emerald-400 font-semibold shrink-0">root@nexus-node-01:~#</span>
+                        <input id="terminal-input" type="text" autocomplete="off" spellcheck="false" placeholder="Ketik perintah (contoh: help, neofetch, docker ps, zpool status)..." class="w-full bg-transparent text-white focus:outline-none">
+                    </form>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 7: PENGATURAN & KUSTOMISASI                          -->
+            <!-- ========================================================= -->
+            <section id="view-settings" class="view-section hidden space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- Identitas & Tema -->
+                    <div class="glass-panel rounded-2xl p-5 space-y-5">
+                        <div>
+                            <h3 class="text-base font-semibold text-white">Tampilan & Identitas Server</h3>
+                            <p class="text-xs text-slate-400">Sesuaikan warna aksen neon dashboard dan identitas host server Anda</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-medium text-slate-300">Nama Hostname Server</label>
+                            <div class="flex gap-2">
+                                <input id="setting-server-name" type="text" value="NEXUS-NODE-01" class="flex-1 px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-sm font-mono text-white focus:outline-none focus:border-accent">
+                                <button onclick="saveServerSettings()" class="px-4 py-2 rounded-xl bg-accent text-slate-950 font-semibold text-xs hover:opacity-90 transition">Simpan</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <label class="text-xs font-medium text-slate-300">Warna Aksen Utama</label>
+                            <div class="grid grid-cols-5 gap-2.5">
+                                <button onclick="setAccentTheme('cyan')" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 hover:border-cyan-400 flex flex-col items-center gap-1.5 transition">
+                                    <span class="w-5 h-5 rounded-full bg-cyan-400"></span>
+                                    <span class="text-[11px] text-slate-300">Cyan</span>
+                                </button>
+                                <button onclick="setAccentTheme('emerald')" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 hover:border-emerald-400 flex flex-col items-center gap-1.5 transition">
+                                    <span class="w-5 h-5 rounded-full bg-emerald-400"></span>
+                                    <span class="text-[11px] text-slate-300">Emerald</span>
+                                </button>
+                                <button onclick="setAccentTheme('violet')" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 hover:border-violet-400 flex flex-col items-center gap-1.5 transition">
+                                    <span class="w-5 h-5 rounded-full bg-violet-400"></span>
+                                    <span class="text-[11px] text-slate-300">Violet</span>
+                                </button>
+                                <button onclick="setAccentTheme('amber')" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 hover:border-amber-400 flex flex-col items-center gap-1.5 transition">
+                                    <span class="w-5 h-5 rounded-full bg-amber-400"></span>
+                                    <span class="text-[11px] text-slate-300">Amber</span>
+                                </button>
+                                <button onclick="setAccentTheme('rose')" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 hover:border-rose-400 flex flex-col items-center gap-1.5 transition">
+                                    <span class="w-5 h-5 rounded-full bg-rose-500"></span>
+                                    <span class="text-[11px] text-slate-300">Rose</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-medium text-slate-300">Interval Polling Telemetri</label>
+                            <select id="setting-polling-rate" onchange="updatePollingInterval(this.value)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-xs font-mono text-white focus:outline-none focus:border-accent">
+                                <option value="1000" selected>1.0 Detik (Real-Time Tinggi)</option>
+                                <option value="2000">2.0 Detik (Seimbang)</option>
+                                <option value="5000">5.0 Detik (Hemat CPU)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Backup & Restore Konfigurasi JSON -->
+                    <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="text-base font-semibold text-white">Cadangkan & Pulihkan Konfigurasi (JSON)</h3>
+                                <p class="text-xs text-slate-400">Ekspor daftar layanan kustom dan preferensi tema Anda ke file JSON atau pulihkan kembali</p>
+                            </div>
+
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="exportConfigJson()" class="px-4 py-2 rounded-xl bg-accent-soft hover:bg-accent/25 border border-accent-soft text-accent text-xs font-semibold flex items-center gap-2 transition">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    <span>Ekspor JSON</span>
+                                </button>
+                                <button onclick="resetAllDefaultData()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-2 transition">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                    <span>Reset Default</span>
+                                </button>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-xs font-medium text-slate-300">Impor / Tempel JSON Konfigurasi</label>
+                                <textarea id="import-json-textarea" rows="5" placeholder='{"serverName": "NEXUS-NODE-01", "accent": "cyan", "services": [...]}' class="w-full p-3 rounded-xl bg-obsidian-950 border border-white/10 text-xs font-mono text-slate-300 focus:outline-none focus:border-accent"></textarea>
+                                <button onclick="importConfigJson()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+                                    Terapkan Konfigurasi JSON
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: COMMAND PALETTE (CTRL+K)                                     -->
+    <!-- ===================================================================== -->
+    <div id="command-palette-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-start justify-center pt-20 px-4" onclick="if(event.target===this) closeCommandPalette()">
+        <div class="glass-panel w-full max-w-xl rounded-2xl border border-white/15 overflow-hidden shadow-2xl">
+            <div class="p-3.5 border-b border-white/10 flex items-center gap-3">
+                <i data-lucide="search" class="w-5 h-5 text-accent"></i>
+                <input id="cmd-palette-input" type="text" oninput="filterCommandPalette()" placeholder="Ketik nama aplikasi, navigasi tab, atau aksi cepat..." class="w-full bg-transparent text-sm text-white focus:outline-none">
+                <kbd class="px-2 py-0.5 text-[10px] font-mono bg-white/10 rounded text-slate-400">ESC</kbd>
+            </div>
+            <div id="cmd-palette-results" class="max-h-80 overflow-y-auto p-2 space-y-1">
+                <!-- Dirender secara dinamis -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: TAMBAH LAYANAN BARU (ADD SERVICE)                            -->
+    <!-- ===================================================================== -->
+    <div id="add-service-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this) closeAddServiceModal()">
+        <div class="glass-panel w-full max-w-md rounded-2xl border border-white/15 p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-accent"></i>
+                    Tambah Layanan Homelab Baru
+                </h3>
+                <button onclick="closeAddServiceModal()" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="add-service-form" onsubmit="handleAddServiceSubmit(event)" class="space-y-3.5 text-xs">
+                <div>
+                    <label class="block text-slate-300 mb-1">Nama Layanan / Aplikasi</label>
+                    <input id="new-srv-name" type="text" required placeholder="Contoh: Jellyfin Media" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-accent">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-300 mb-1">Kategori</label>
+                        <select id="new-srv-cat" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-accent">
+                            <option value="Infrastructure">Infrastruktur</option>
+                            <option value="Media">Media & Foto</option>
+                            <option value="Network">Jaringan & DNS</option>
+                            <option value="Storage">Storage & Cloud</option>
+                            <option value="Automation">Otomasi & Keamanan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 mb-1">Port Lokal</label>
+                        <input id="new-srv-port" type="text" required placeholder="8096" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 font-mono text-white focus:outline-none focus:border-accent">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1">URL / Alamat Akses</label>
+                    <input id="new-srv-url" type="url" required value="http://192.168.1.100:8096" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 font-mono text-white focus:outline-none focus:border-accent">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1">Deskripsi Singkat</label>
+                    <input id="new-srv-desc" type="text" required placeholder="Server streaming film & serial 4K HDR" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-accent">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeAddServiceModal()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-accent text-slate-950 font-semibold">Simpan Layanan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: LIVE CONTAINER LOG VIEWER                                    -->
+    <!-- ===================================================================== -->
+    <div id="log-viewer-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this) closeLogModal()">
+        <div class="glass-panel w-full max-w-3xl rounded-2xl border border-white/15 overflow-hidden flex flex-col h-[500px]">
+            <div class="bg-obsidian-900 px-4 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="file-terminal" class="w-4 h-4 text-accent"></i>
+                    <h3 id="log-modal-title" class="text-sm font-mono font-semibold text-white">Logs: plex-media-server</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="log-level-filter" onchange="renderModalLogs()" class="px-2.5 py-1 rounded-lg bg-obsidian-950 border border-white/10 text-xs font-mono text-slate-300">
+                        <option value="ALL">Semua Level</option>
+                        <option value="INFO">INFO</option>
+                        <option value="WARN">WARN</option>
+                        <option value="ERROR">ERROR</option>
+                    </select>
+                    <button onclick="closeLogModal()" class="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="log-modal-content" class="flex-1 p-4 bg-obsidian-950 overflow-y-auto font-mono text-xs space-y-1.5 leading-relaxed">
+                <!-- Log stream -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT ENGINE                                                     -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * STATE & KONFIGURASI DEFAULT DASHBOARD
+         */
+        const DEFAULT_SERVICES = [
+            { id: 'srv-1', name: 'Proxmox VE', category: 'Infrastructure', port: '8006', url: 'https://192.168.1.100:8006', desc: 'Hypervisor & Cluster Management', status: 'online', latency: 2, cpu: '3.2%', ram: '2.4 GB', icon: 'server' },
+            { id: 'srv-2', name: 'Portainer CE', category: 'Infrastructure', port: '9443', url: 'https://192.168.1.100:9443', desc: 'Docker Container Orchestrator', status: 'online', latency: 4, cpu: '1.1%', ram: '340 MB', icon: 'boxes' },
+            { id: 'srv-3', name: 'Plex Media Server', category: 'Media', port: '32400', url: 'http://192.168.1.100:32400/web', desc: '4K HDR Hardware Transcoding', status: 'online', latency: 6, cpu: '8.4%', ram: '4.1 GB', icon: 'play' },
+            { id: 'srv-4', name: 'Immich Photos', category: 'Media', port: '2283', url: 'http://192.168.1.100:2283', desc: 'Backup Foto & Video AI Self-Hosted', status: 'online', latency: 5, cpu: '2.9%', ram: '3.2 GB', icon: 'image' },
+            { id: 'srv-5', name: 'Pi-hole + Unbound', category: 'Network', port: '8053', url: 'http://192.168.1.100:8053/admin', desc: 'Network-wide DNS Sinkhole & Adblock', status: 'online', latency: 1, cpu: '0.4%', ram: '180 MB', icon: 'shield' },
+            { id: 'srv-6', name: 'Nginx Proxy Manager', category: 'Network', port: '81', url: 'http://192.168.1.100:81', desc: 'Reverse Proxy & Let\'s Encrypt SSL', status: 'online', latency: 3, cpu: '0.6%', ram: '210 MB', icon: 'globe' },
+            { id: 'srv-7', name: 'Nextcloud Hub', category: 'Storage', port: '8080', url: 'http://192.168.1.100:8080', desc: 'Cloud Storage, Dokumen & Kalender', status: 'online', latency: 9, cpu: '4.1%', ram: '2.8 GB', icon: 'cloud' },
+            { id: 'srv-8', name: 'TrueNAS Scale', category: 'Storage', port: '8443', url: 'https://192.168.1.105:8443', desc: 'ZFS Storage Array & SMB/NFS Share', status: 'online', latency: 3, cpu: '2.0%', ram: '16.0 GB', icon: 'hard-drive' },
+            { id: 'srv-9', name: 'Home Assistant', category: 'Automation', port: '8123', url: 'http://192.168.1.100:8123', desc: 'Otomasi Smart Home & Sensor IoT', status: 'online', latency: 4, cpu: '1.8%', ram: '1.1 GB', icon: 'home' },
+            { id: 'srv-10', name: 'Vaultwarden', category: 'Automation', port: '8222', url: 'https://vault.homelab.local', desc: 'Brankas Kata Sandi Bitwarden API', status: 'online', latency: 3, cpu: '0.2%', ram: '95 MB', icon: 'key-round' },
+            { id: 'srv-11', name: 'Grafana Telemetry', category: 'Infrastructure', port: '3000', url: 'http://192.168.1.100:3000', desc: 'Visualisasi Metrik Prometheus', status: 'degraded', latency: 48, cpu: '1.5%', ram: '620 MB', icon: 'bar-chart-3' },
+            { id: 'srv-12', name: 'qBittorrent VPN', category: 'Media', port: '8085', url: 'http://192.168.1.100:8085', desc: 'Download Client terikat WireGuard', status: 'offline', latency: 0, cpu: '0.0%', ram: '0 MB', icon: 'download-cloud' }
+        ];
+
+        const DEFAULT_CONTAINERS = [
+            { id: 'cnt-1', name: 'plex-media-server', image: 'lscr.io/linuxserver/plex:latest', type: 'Docker', status: 'running', ports: '32400:32400/tcp', cpu: 8.4, ram: '4.12 GB' },
+            { id: 'cnt-2', name: 'immich-server', image: 'ghcr.io/immich-app/immich-server:v1.118', type: 'Docker', status: 'running', ports: '2283:3001/tcp', cpu: 2.9, ram: '3.20 GB' },
+            { id: 'cnt-3', name: 'pihole-unbound', image: 'pihole/pihole:2024.07.0', type: 'Docker', status: 'running', ports: '53:53, 8053:80', cpu: 0.4, ram: '184 MB' },
+            { id: 'cnt-4', name: 'nginx-proxy-manager', image: 'jc21/nginx-proxy-manager:latest', type: 'Docker', status: 'running', ports: '80:80, 443:443, 81:81', cpu: 0.6, ram: '212 MB' },
+            { id: 'cnt-5', name: 'nextcloud-aio', image: 'nextcloud:29-apache', type: 'Docker', status: 'running', ports: '8080:80/tcp', cpu: 4.1, ram: '2.85 GB' },
+            { id: 'cnt-6', name: 'vaultwarden', image: 'vaultwarden/server:latest', type: 'Docker', status: 'running', ports: '8222:80/tcp', cpu: 0.2, ram: '96 MB' },
+            { id: 'cnt-7', name: 'grafana-oss', image: 'grafana/grafana-oss:11.2.0', type: 'Docker', status: 'running', ports: '3000:3000/tcp', cpu: 1.5, ram: '620 MB' },
+            { id: 'cnt-8', name: 'qbittorrent-wireguard', image: 'binhex/arch-qbittorrentvpn:latest', type: 'Docker', status: 'exited', ports: '8085:8080/tcp', cpu: 0.0, ram: '0 MB' },
+            { id: 'vm-100', name: 'VM-100-HomeAssistantOS', image: 'haos_ova-13.1.qcow2 (4 vCPU)', type: 'QEMU VM', status: 'running', ports: '192.168.1.110 (Bridge)', cpu: 3.1, ram: '4.00 GB' },
+            { id: 'vm-101', name: 'VM-101-TrueNAS-Scale', image: 'TrueNAS-SCALE-24.04 (8 vCPU + HBA)', type: 'QEMU VM', status: 'running', ports: '192.168.1.105 (Bridge)', cpu: 5.2, ram: '32.00 GB' }
+        ];
+
+        const PHYSICAL_DRIVES = [
+            { dev: '/dev/nvme0n1', model: 'Samsung 990 PRO 2TB NVMe', type: 'NVMe SSD', capacity: '2.0 TB', temp: 39, health: '100% (Wear 1%)', status: 'PASSED', role: 'Proxmox OS & VM Pool' },
+            { dev: '/dev/nvme1n1', model: 'WD Black SN850X 1TB NVMe', type: 'NVMe SSD', capacity: '1.0 TB', temp: 41, health: '99% (Wear 2%)', status: 'PASSED', role: 'ZFS L2ARC Read Cache' },
+            { dev: '/dev/sda', model: 'Seagate IronWolf Pro 8TB', type: 'SATA HDD 7200RPM', capacity: '8.0 TB', temp: 34, health: '0 Bad Sectors', status: 'PASSED', role: 'ZFS tank-raidz1 (Disk 1)' },
+            { dev: '/dev/sdb', model: 'Seagate IronWolf Pro 8TB', type: 'SATA HDD 7200RPM', capacity: '8.0 TB', temp: 35, health: '0 Bad Sectors', status: 'PASSED', role: 'ZFS tank-raidz1 (Disk 2)' },
+            { dev: '/dev/sdc', model: 'Seagate IronWolf Pro 8TB', type: 'SATA HDD 7200RPM', capacity: '8.0 TB', temp: 33, health: '0 Bad Sectors', status: 'PASSED', role: 'ZFS tank-raidz1 (Disk 3)' },
+            { dev: '/dev/sdd', model: 'Seagate IronWolf Pro 8TB', type: 'SATA HDD 7200RPM', capacity: '8.0 TB', temp: 36, health: '0 Bad Sectors', status: 'PASSED', role: 'ZFS tank-raidz1 (Disk 4)' }
+        ];
+
+        const LAN_CLIENTS = [
+            { name: 'Workstation-Ryzen-Main', ip: '192.168.1.15', mac: 'A8:A1:59:4D:82:10', iface: '2.5GbE LAN', down: '48.2 Mbps', up: '12.4 Mbps', online: true },
+            { name: 'MacBook-Pro-M3', ip: '192.168.1.22', mac: 'F0:18:98:3A:7C:91', iface: 'Wi-Fi 6E (5GHz)', down: '14.6 Mbps', up: '3.1 Mbps', online: true },
+            { name: 'Apple-TV-4K-RuangKeluarga', ip: '192.168.1.40', mac: '28:CF:E9:12:5B:04', iface: '1GbE LAN', down: '62.8 Mbps', up: '1.2 Mbps', online: true },
+            { name: 'iPhone-15-Pro', ip: '192.168.1.54', mac: '7C:D1:C3:98:21:AA', iface: 'Wi-Fi 6E (5GHz)', down: '2.1 Mbps', up: '0.8 Mbps', online: true },
+            { name: 'CCTV-NVR-Frigate', ip: '192.168.1.80', mac: 'BC:AD:28:77:41:09', iface: 'PoE VLAN 20', down: '0.4 Mbps', up: '18.5 Mbps', online: true },
+            { name: 'ESP32-Sensor-RuangServer', ip: '192.168.1.92', mac: '24:6F:28:B1:90:3E', iface: 'IoT Wi-Fi 2.4GHz', down: '12 Kbps', up: '24 Kbps', online: true }
+        ];
+
+        // Aplikasi State
+        let appState = {
+            serverName: 'NEXUS-NODE-01',
+            accent: 'cyan',
+            pollingRate: 1000,
+            services: [],
+            containers: [],
+            currentTab: 'overview',
+            selectedCategory: 'all',
+            publicIpVisible: false,
+            uptimeSeconds: 42 * 86400 + 18 * 3600 + 9 * 60 + 24,
+            piholeTotal: 148920,
+            piholeBlocked: 36412,
+            activeLogContainer: null,
+            activeLogLines: []
+        };
+
+        // Telemetry Ring Buffers (60 titik data)
+        const HISTORY_LEN = 60;
+        let telemetryHistory = {
+            cpu: Array.from({ length: HISTORY_LEN }, () => 20 + Math.random() * 14),
+            ram: Array.from({ length: HISTORY_LEN }, () => 60 + Math.random() * 4),
+            temp: Array.from({ length: HISTORY_LEN }, () => 46 + Math.random() * 5),
+            netRx: Array.from({ length: HISTORY_LEN }, () => 80 + Math.random() * 90),
+            netTx: Array.from({ length: HISTORY_LEN }, () => 25 + Math.random() * 35)
+        };
+
+        let telemetryIntervalId = null;
+
+        /**
+         * INISIALISASI APLIKASI SAAT DOM SIAP
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            applyThemeAndIdentity();
+            renderOverviewServices();
+            renderServicesGrid();
+            renderContainersTable();
+            renderStorageSection();
+            renderNetworkClients();
+            seedInitialEvents();
+            updateClock();
+            setInterval(updateClock, 1000);
+            startTelemetryLoop();
+            setupEventListeners();
+            lucide.createIcons();
+        });
+
+        function loadStateFromStorage() {
+            try {
+                const saved = localStorage.getItem('nexuscore_homelab_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState.serverName = parsed.serverName || 'NEXUS-NODE-01';
+                    appState.accent = parsed.accent || 'cyan';
+                    appState.pollingRate = parsed.pollingRate || 1000;
+                    appState.services = Array.isArray(parsed.services) && parsed.services.length > 0 ? parsed.services : [...DEFAULT_SERVICES];
+                } else {
+                    appState.services = [...DEFAULT_SERVICES];
+                }
+            } catch (e) {
+                appState.services = [...DEFAULT_SERVICES];
+            }
+            appState.containers = [...DEFAULT_CONTAINERS];
+        }
+
+        function saveStateToStorage() {
+            try {
+                const payload = {
+                    serverName: appState.serverName,
+                    accent: appState.accent,
+                    pollingRate: appState.pollingRate,
+                    services: appState.services
+                };
+                localStorage.setItem('nexuscore_homelab_v1', JSON.stringify(payload));
+            } catch (e) {
+                console.warn('Gagal menyimpan ke localStorage:', e);
+            }
+        }
+
+        function applyThemeAndIdentity() {
+            document.documentElement.setAttribute('data-accent', appState.accent);
+            document.querySelectorAll('.server-name-display').forEach(el => {
+                el.textContent = appState.serverName;
+            });
+            const nameInput = document.getElementById('setting-server-name');
+            if (nameInput) nameInput.value = appState.serverName;
+
+            const pollSelect = document.getElementById('setting-polling-rate');
+            if (pollSelect) pollSelect.value = String(appState.pollingRate);
+
+            const rateBadge = document.getElementById('refresh-rate-badge');
+            if (rateBadge) rateBadge.textContent = `LIVE ${(appState.pollingRate / 1000).toFixed(1)}s`;
+
+            updateServiceCounts();
+        }
+
+        function updateServiceCounts() {
+            const total = appState.services.length;
+            const navBadge = document.getElementById('nav-badge-apps');
+            const overviewCount = document.getElementById('overview-service-count');
+            if (navBadge) navBadge.textContent = total;
+            if (overviewCount) overviewCount.textContent = total;
+        }
+
+        /**
+         * NAVIGASI TAB & SIDEBAR
+         */
+        function switchTab(tabId) {
+            appState.currentTab = tabId;
+
+            // Sembunyikan semua section
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`view-${tabId}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            // Update tombol navigasi aktif
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const isTarget = btn.getAttribute('data-tab') === tabId;
+                if (isTarget) {
+                    btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-accent-soft text-accent border border-accent-soft';
+                } else {
+                    btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition border border-transparent';
+                }
+            });
+
+            // Judul Header Dinamis
+            const titles = {
+                overview: 'Ringkasan Sistem & Telemetri',
+                apps: 'Direktori Layanan & Aplikasi Homelab',
+                containers: 'Docker Container & Virtual Machine Manager',
+                storage: 'Manajemen Storage, ZFS Pool & S.M.A.R.T.',
+                network: 'Statistik Jaringan & Pi-hole DNS Sinkhole',
+                terminal: 'Interactive Web SSH Console',
+                settings: 'Kustomisasi Tema & Konfigurasi Sistem'
+            };
+            const pageTitle = document.getElementById('page-title');
+            if (pageTitle) pageTitle.textContent = titles[tabId] || 'Dashboard';
+
+            // Tutup mobile sidebar jika terbuka
+            toggleMobileSidebar(false);
+
+            // Redraw chart jika kembali ke overview
+            if (tabId === 'overview') {
+                setTimeout(drawTelemetryCharts, 50);
+            }
+            if (tabId === 'terminal') {
+                setTimeout(() => document.getElementById('terminal-input')?.focus(), 80);
+            }
+        }
+
+        function toggleMobileSidebar(forceState) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const isOpen = typeof forceState === 'boolean' ? forceState : sidebar.classList.contains('-translate-x-full');
+
+            if (isOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function setupEventListeners() {
+            // Mobile menu button
+            document.getElementById('mobile-menu-btn')?.addEventListener('click', () => toggleMobileSidebar(true));
+
+            // Desktop sidebar collapse button
+            document.getElementById('collapse-sidebar-btn')?.addEventListener('click', () => {
+                const sidebar = document.getElementById('sidebar');
+                const icon = document.getElementById('collapse-icon');
+                sidebar.classList.toggle('sidebar-expanded');
+                sidebar.classList.toggle('sidebar-collapsed');
+                const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
+                icon.setAttribute('data-lucide', isCollapsed ? 'panel-left-open' : 'panel-left-close');
+                lucide.createIcons();
+                setTimeout(drawTelemetryCharts, 310);
+            });
+
+            // Keyboard shortcut Ctrl+K / Cmd+K
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    openCommandPalette();
+                } else if (e.key === 'Escape') {
+                    closeCommandPalette();
+                    closeAddServiceModal();
+                    closeLogModal();
+                }
+            });
+
+            // Resize canvas responsively
+            window.addEventListener('resize', () => {
+                if (appState.currentTab === 'overview') {
+                    drawTelemetryCharts();
+                }
+            });
+
+            // Terminal form submission
+            document.getElementById('terminal-form')?.addEventListener('submit', handleTerminalCommand);
+        }
+
+        /**
+         * TELEMETRI REAL-TIME & GRAFIK HTML5 CANVAS
+         */
+        function startTelemetryLoop() {
+            if (telemetryIntervalId) clearInterval(telemetryIntervalId);
+            drawTelemetryCharts();
+            telemetryIntervalId = setInterval(() => {
+                tickTelemetrySimulation();
+            }, appState.pollingRate);
+        }
+
+        function tickTelemetrySimulation() {
+            // 1. Update Uptime
+            appState.uptimeSeconds += Math.round(appState.pollingRate / 1000);
+            const days = Math.floor(appState.uptimeSeconds / 86400);
+            const hours = Math.floor((appState.uptimeSeconds % 86400) / 3600);
+            const mins = Math.floor((appState.uptimeSeconds % 3600) / 60);
+            const uptimeStr = `${days}h ${String(hours).padStart(2, '0')}j ${String(mins).padStart(2, '0')}m`;
+
+            const elUptime1 = document.getElementById('stat-uptime');
+            const elUptime2 = document.getElementById('sidebar-uptime');
+            if (elUptime1) elUptime1.textContent = uptimeStr;
+            if (elUptime2) elUptime2.textContent = `Up: ${uptimeStr}`;
+
+            // 2. Generate Realistic Smooth Telemetry Values
+            const lastCpu = telemetryHistory.cpu[telemetryHistory.cpu.length - 1];
+            const nextCpu = Math.max(6, Math.min(92, lastCpu + (Math.random() - 0.48) * 9));
+
+            const lastRam = telemetryHistory.ram[telemetryHistory.ram.length - 1];
+            const nextRam = Math.max(54, Math.min(82, lastRam + (Math.random() - 0.5) * 1.4));
+
+            const nextTemp = Math.max(39, Math.min(76, 41 + nextCpu * 0.34 + (Math.random() - 0.5) * 2));
+
+            const nextRx = Math.max(12, Math.min(480, 95 + Math.sin(Date.now() / 4000) * 60 + Math.random() * 85));
+            const nextTx = Math.max(5, Math.min(180, 32 + Math.cos(Date.now() / 5000) * 20 + Math.random() * 35));
+
+            // Push to ring buffers
+            telemetryHistory.cpu.push(nextCpu); telemetryHistory.cpu.shift();
+            telemetryHistory.ram.push(nextRam); telemetryHistory.ram.shift();
+            telemetryHistory.temp.push(nextTemp); telemetryHistory.temp.shift();
+            telemetryHistory.netRx.push(nextRx); telemetryHistory.netRx.shift();
+            telemetryHistory.netTx.push(nextTx); telemetryHistory.netTx.shift();
+
+            // 3. Update DOM Gauges & Readouts
+            const cpuInt = Math.round(nextCpu);
+            const ramInt = Math.round(nextRam);
+            const ramGb = ((nextRam / 100) * 128).toFixed(1);
+            const gpuInt = Math.max(8, Math.min(68, Math.round(14 + Math.random() * 14)));
+
+            updateGauge('gauge-cpu-ring', 'gauge-cpu-val', cpuInt);
+            updateGauge('gauge-ram-ring', 'gauge-ram-val', ramInt);
+            updateGauge('gauge-gpu-ring', 'gauge-gpu-val', gpuInt);
+
+            document.getElementById('gauge-cpu-freq').textContent = `${(3.8 + (nextCpu / 100) * 1.4).toFixed(2)} GHz`;
+            document.getElementById('cpu-user').textContent = `${Math.max(1, cpuInt - 5)}%`;
+            document.getElementById('cpu-sys').textContent = `${Math.min(15, Math.max(2, Math.round(cpuInt * 0.22)))}%`;
+            document.getElementById('gauge-ram-gb').textContent = `${ramGb} / 128 GB`;
+            document.getElementById('stat-temp-top').textContent = `${nextTemp.toFixed(1)} °C`;
+            document.getElementById('stat-power').textContent = `${(96 + nextCpu * 0.85).toFixed(1)} Watt`;
+            document.getElementById('disk-read').textContent = `${Math.round(85 + Math.random() * 140)} MB/s`;
+            document.getElementById('net-rx-now').textContent = `${nextRx.toFixed(1)} Mbps`;
+            document.getElementById('net-tx-now').textContent = `${nextTx.toFixed(1)} Mbps`;
+            document.getElementById('sidebar-load').textContent = `${(nextCpu / 32).toFixed(2)}, ${(nextCpu / 35).toFixed(2)}, 0.71`;
+
+            // 4. Update Pi-hole Live Counters
+            const newDns = Math.floor(Math.random() * 5) + 1;
+            const newBlock = Math.random() > 0.72 ? 1 : 0;
+            appState.piholeTotal += newDns;
+            appState.piholeBlocked += newBlock;
+            const elPiTotal = document.getElementById('pihole-total-queries');
+            const elPiBlocked = document.getElementById('pihole-blocked-queries');
+            const elPiPct = document.getElementById('pihole-block-percent');
+            if (elPiTotal) elPiTotal.textContent = appState.piholeTotal.toLocaleString('id-ID');
+            if (elPiBlocked) elPiBlocked.textContent = appState.piholeBlocked.toLocaleString('id-ID');
+            if (elPiPct) elPiPct.textContent = `${((appState.piholeBlocked / appState.piholeTotal) * 100).toFixed(1)}%`;
+
+            // 5. Append live log if modal is open
+            if (appState.activeLogContainer) {
+                appendSimulatedContainerLog();
+            }
+
+            // 6. Redraw Charts if Overview is visible
+            if (appState.currentTab === 'overview') {
+                drawTelemetryCharts();
+            }
+        }
+
+        function updateGauge(ringId, textId, percentage) {
+            const ring = document.getElementById(ringId);
+            const label = document.getElementById(textId);
+            if (!ring || !label) return;
+            const circumference = 251.2;
+            const offset = circumference - (percentage / 100) * circumference;
+            ring.style.strokeDashoffset = offset;
+            label.textContent = `${percentage}%`;
+        }
+
+        function drawTelemetryCharts() {
+            const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim() || '#06b6d4';
+
+            drawSmoothLineChart('systemChart', [
+                { data: telemetryHistory.cpu, color: accentColor, fill: true },
+                { data: telemetryHistory.ram, color: '#10b981', fill: false },
+                { data: telemetryHistory.temp, color: '#f43f5e', fill: false }
+            ], 100, '%');
+
+            drawSmoothLineChart('networkChart', [
+                { data: telemetryHistory.netRx, color: '#22d3ee', fill: true },
+                { data: telemetryHistory.netTx, color: '#a78bfa', fill: true }
+            ], 500, ' Mbps');
+        }
+
+        function drawSmoothLineChart(canvasId, seriesList, maxVal, unitSuffix) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = parent.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            const padLeft = 42;
+            const padRight = 12;
+            const padTop = 14;
+            const padBottom = 22;
+            const plotW = w - padLeft - padRight;
+            const plotH = h - padTop - padBottom;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Grid horizontal lines & Y-axis labels
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+
+            const steps = 4;
+            for (let i = 0; i <= steps; i++) {
+                const ratio = i / steps;
+                const y = padTop + plotH - ratio * plotH;
+                const val = Math.round(ratio * maxVal);
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(w - padRight, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.fillText(`${val}${unitSuffix === '%' ? '%' : ''}`, padLeft - 6, y);
+            }
+
+            // X-axis time markers
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('-60s', padLeft, h - 8);
+            ctx.fillText('-30s', padLeft + plotW / 2, h - 8);
+            ctx.fillText('Sekarang', w - padRight - 16, h - 8);
+
+            // Draw each series
+            seriesList.forEach(series => {
+                const pts = series.data;
+                if (!pts || pts.length < 2) return;
+
+                ctx.beginPath();
+                pts.forEach((val, idx) => {
+                    const x = padLeft + (idx / (pts.length - 1)) * plotW;
+                    const clamped = Math.max(0, Math.min(maxVal, val));
+                    const y = padTop + plotH - (clamped / maxVal) * plotH;
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+
+                ctx.strokeStyle = series.color;
+                ctx.lineWidth = 2;
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+
+                if (series.fill) {
+                    ctx.lineTo(padLeft + plotW, padTop + plotH);
+                    ctx.lineTo(padLeft, padTop + plotH);
+                    ctx.closePath();
+                    const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+                    grad.addColorStop(0, hexToRgba(series.color, 0.24));
+                    grad.addColorStop(1, hexToRgba(series.color, 0.0));
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                }
+            });
+        }
+
+        function hexToRgba(hex, alpha) {
+            if (!hex.startsWith('#')) return `rgba(6, 182, 212, ${alpha})`;
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        /**
+         * RENDER LAYANAN HOMELAB (OVERVIEW & FULL DIRECTORY)
+         */
+        function getStatusBadgeHtml(status) {
+            if (status === 'online') {
+                return `<span class="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 text-emerald-400 status-dot-pulse"></span> Online
+                </span>`;
+            }
+            if (status === 'degraded') {
+                return `<span class="inline-flex items-center gap-1.5 text-[11px] font-mono text-amber-400">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span> Lambat
+                </span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 text-[11px] font-mono text-rose-400">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span> Offline
+            </span>`;
+        }
+
+        function renderOverviewServices() {
+            const container = document.getElementById('overview-services-grid');
+            if (!container) return;
+            const topSix = appState.services.slice(0, 6);
+
+            container.innerHTML = topSix.map(srv => `
+                <div class="p-3.5 rounded-xl bg-obsidian-950/70 border border-white/5 hover:border-accent-soft transition group flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                                <i data-lucide="${srv.icon || 'box'}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="text-xs font-semibold text-white truncate group-hover:text-accent transition">${srv.name}</h4>
+                                <span class="text-[10px] font-mono text-slate-400">:${srv.port}</span>
+                            </div>
+                        </div>
+                        ${getStatusBadgeHtml(srv.status)}
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-white/5 text-[11px] font-mono text-slate-400">
+                        <span>${srv.status === 'offline' ? 'Timeout' : srv.latency + ' ms'}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="restartService('${srv.id}')" class="p-1 rounded hover:bg-white/10 text-slate-300" title="Restart Layanan">
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <a href="${srv.url}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-white/5 hover:bg-accent hover:text-slate-950 text-slate-200 transition flex items-center gap-1">
+                                Buka <i data-lucide="external-link" class="w-3 h-3"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function filterServices(cat) {
+            appState.selectedCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.getAttribute('data-cat') === cat) {
+                    btn.className = 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-accent text-slate-950 transition';
+                } else {
+                    btn.className = 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 hover:bg-white/10 transition';
+                }
+            });
+            renderServicesGrid();
+        }
+
+        function renderServicesGrid() {
+            const grid = document.getElementById('full-services-grid');
+            if (!grid) return;
+
+            const query = (document.getElementById('service-search-input')?.value || '').toLowerCase();
+            const filtered = appState.services.filter(s => {
+                const matchCat = appState.selectedCategory === 'all' || s.category === appState.selectedCategory;
+                const matchQuery = s.name.toLowerCase().includes(query) || s.desc.toLowerCase().includes(query) || String(s.port).includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-slate-400 text-sm">Tidak ada layanan yang sesuai dengan filter pencarian Anda.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(srv => `
+                <div class="glass-panel glass-card-interactive rounded-2xl p-4 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-accent-soft border border-accent-soft text-accent flex items-center justify-center shrink-0">
+                                    <i data-lucide="${srv.icon || 'box'}" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-semibold text-white">${srv.name}</h4>
+                                    <span class="text-[11px] font-mono text-slate-400">${srv.category} • Port ${srv.port}</span>
+                                </div>
+                            </div>
+                            ${getStatusBadgeHtml(srv.status)}
+                        </div>
+                        <p class="text-xs text-slate-400 mt-3 line-clamp-2">${srv.desc}</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-3 gap-2 p-2 rounded-xl bg-obsidian-950/70 border border-white/5 text-center font-mono text-[11px]">
+                            <div>
+                                <span class="text-slate-500 block text-[10px]">PING</span>
+                                <span class="text-slate-200">${srv.status === 'offline' ? '---' : srv.latency + 'ms'}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block text-[10px]">CPU</span>
+                                <span class="text-slate-200">${srv.cpu || '0.5%'}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block text-[10px]">RAM</span>
+                                <span class="text-slate-200">${srv.ram || '256MB'}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="restartService('${srv.id}')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 transition" title="Restart Layanan">
+                                    <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="openServiceLogs('${srv.name}')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 transition" title="Lihat Log">
+                                    <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="deleteService('${srv.id}')" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition" title="Hapus Layanan">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <a href="${srv.url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-accent text-slate-950 font-semibold text-xs hover:opacity-90 transition flex items-center gap-1.5">
+                                <span>Buka UI</span>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function restartService(id) {
+            const srv = appState.services.find(s => s.id === id);
+            if (!srv) return;
+            showToast(`Memulai ulang layanan ${srv.name}...`, 'info');
+            srv.status = 'degraded';
+            renderOverviewServices();
+            renderServicesGrid();
+
+            setTimeout(() => {
+                srv.status = 'online';
+                srv.latency = Math.floor(Math.random() * 6) + 2;
+                srv.cpu = `${(Math.random() * 3 + 0.3).toFixed(1)}%`;
+                saveStateToStorage();
+                renderOverviewServices();
+                renderServicesGrid();
+                addSystemEvent(`systemd[1]: Restarted service ${srv.name} (latency ${srv.latency}ms)`, 'emerald');
+                showToast(`${srv.name} berhasil dijalankan ulang dan Online!`, 'success');
+            }, 1200);
+        }
+
+        function pingAllServices() {
+            showToast('Menguji latensi ICMP/HTTP ke seluruh endpoint...', 'info');
+            appState.services.forEach(srv => {
+                if (srv.status !== 'offline') {
+                    srv.latency = Math.floor(Math.random() * 8) + 1;
+                    srv.status = 'online';
+                }
+            });
+            renderOverviewServices();
+            renderServicesGrid();
+            setTimeout(() => showToast('Semua endpoint aktif merespons normal.', 'success'), 500);
+        }
+
+        function deleteService(id) {
+            appState.services = appState.services.filter(s => s.id !== id);
+            saveStateToStorage();
+            updateServiceCounts();
+            renderOverviewServices();
+            renderServicesGrid();
+            showToast('Layanan dihapus dari dashboard.', 'info');
+        }
+
+        /**
+         * DOCKER & VM MANAGER
+         */
+        function renderContainersTable() {
+            const tbody = document.getElementById('containers-table-body');
+            if (!tbody) return;
+
+            const filterVal = document.getElementById('container-status-filter')?.value || 'all';
+            const runningCount = appState.containers.filter(c => c.status === 'running').length;
+            const stoppedCount = appState.containers.length - runningCount;
+
+            document.getElementById('docker-stat-running').textContent = runningCount;
+            document.getElementById('docker-stat-stopped').textContent = stoppedCount;
+            document.getElementById('nav-badge-docker').textContent = `${runningCount}/${appState.containers.length}`;
+
+            const rows = appState.containers.filter(c => filterVal === 'all' || c.status === filterVal);
+
+            tbody.innerHTML = rows.map(cnt => {
+                const isRunning = cnt.status === 'running';
+                const statusPill = isRunning
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">running</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-rose-500/15 text-rose-400 border border-rose-500/30">${cnt.status}</span>`;
+
+                return `
+                    <tr class="hover:bg-white/[0.03] transition">
+                        <td class="py-3.5 px-4 font-mono font-semibold text-white">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full ${isRunning ? 'bg-emerald-400' : 'bg-rose-500'}"></span>
+                                ${cnt.name}
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 font-mono text-slate-400">
+                            <span class="px-1.5 py-0.5 rounded bg-white/5 text-[10px] text-slate-300 mr-1.5">${cnt.type}</span>
+                            ${cnt.image}
+                        </td>
+                        <td class="py-3.5 px-4">${statusPill}</td>
+                        <td class="py-3.5 px-4 font-mono text-slate-300">${cnt.ports}</td>
+                        <td class="py-3.5 px-4 font-mono text-accent">${isRunning ? cnt.cpu.toFixed(1) + '%' : '0.0%'}</td>
+                        <td class="py-3.5 px-4 font-mono text-slate-300">${isRunning ? cnt.ram : '0 MB'}</td>
+                        <td class="py-3.5 px-4 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                ${isRunning ? `
+                                    <button onclick="controlContainer('${cnt.id}', 'stop')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300" title="Stop">
+                                        <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button onclick="controlContainer('${cnt.id}', 'restart')" class="p-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300" title="Restart">
+                                        <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                ` : `
+                                    <button onclick="controlContainer('${cnt.id}', 'start')" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300" title="Start">
+                                        <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                `}
+                                <button onclick="openServiceLogs('${cnt.name}')" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300" title="Inspeksi Log">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function controlContainer(id, action) {
+            const cnt = appState.containers.find(c => c.id === id);
+            if (!cnt) return;
+
+            if (action === 'start') {
+                cnt.status = 'running';
+                cnt.cpu = +(Math.random() * 4 + 0.5).toFixed(1);
+                cnt.ram = '512 MB';
+                showToast(`Container ${cnt.name} berhasil dijalankan.`, 'success');
+                addSystemEvent(`dockerd: started container ${cnt.name}`, 'emerald');
+            } else if (action === 'stop') {
+                cnt.status = 'exited';
+                cnt.cpu = 0;
+                cnt.ram = '0 MB';
+                showToast(`Container ${cnt.name} dihentikan.`, 'info');
+                addSystemEvent(`dockerd: stopped container ${cnt.name}`, 'amber');
+            } else if (action === 'restart') {
+                showToast(`Me-restart ${cnt.name}...`, 'info');
+                cnt.cpu = +(Math.random() * 4 + 0.8).toFixed(1);
+                addSystemEvent(`dockerd: restarted container ${cnt.name}`, 'cyan');
+            }
+            renderContainersTable();
+        }
+
+        function batchStartStopped() {
+            appState.containers.forEach(c => {
+                if (c.status !== 'running') {
+                    c.status = 'running';
+                    c.cpu = 1.4;
+                    c.ram = '640 MB';
+                }
+            });
+            renderContainersTable();
+            showToast('Semua container & VM dalam status Running.', 'success');
+        }
+
+        /**
+         * STORAGE & ZFS SECTION
+         */
+        function renderStorageSection() {
+            const grid = document.getElementById('physical-drives-grid');
+            if (!grid) return;
+
+            grid.innerHTML = PHYSICAL_DRIVES.map(drv => `
+                <div class="p-4 rounded-xl bg-obsidian-950/70 border border-white/5 space-y-3">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="text-xs font-mono text-accent font-semibold">${drv.dev}</span>
+                            <h4 class="text-sm font-semibold text-white mt-0.5">${drv.model}</h4>
+                            <p class="text-[11px] text-slate-400">${drv.role}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">${drv.status}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/5 text-[11px] font-mono">
+                        <div>
+                            <span class="text-slate-500 block text-[10px]">KAPASITAS</span>
+                            <span class="text-slate-200">${drv.capacity}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block text-[10px]">SUHU</span>
+                            <span class="${drv.temp > 45 ? 'text-amber-400' : 'text-emerald-400'}">${drv.temp} °C</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block text-[10px]">SMART</span>
+                            <span class="text-slate-200 truncate block">${drv.health}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function triggerZfsScrub() {
+            const btn = document.getElementById('zfs-scrub-btn');
+            if (btn) {
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Scrubbing Pool (12.4%)...</span>`;
+                lucide.createIcons();
+            }
+            addSystemEvent('zfs: scrub started on pool tank-raidz1', 'cyan');
+            showToast('ZFS Scrub dimulai untuk verifikasi integritas checksum blok.', 'info');
+            setTimeout(() => {
+                if (btn) {
+                    btn.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4"></i> <span>Mulai ZFS Scrub</span>`;
+                    lucide.createIcons();
+                }
+                showToast('ZFS Scrub selesai: 0 checksum errors ditemukan.', 'success');
+            }, 3500);
+        }
+
+        /**
+         * NETWORK CLIENTS RENDER
+         */
+        function renderNetworkClients() {
+            const tbody = document.getElementById('lan-clients-body');
+            if (!tbody) return;
+            tbody.innerHTML = LAN_CLIENTS.map(client => `
+                <tr class="hover:bg-white/[0.03] transition">
+                    <td class="py-3 px-4 font-sans font-medium text-white">${client.name}</td>
+                    <td class="py-3 px-4 text-accent">${client.ip}</td>
+                    <td class="py-3 px-4 text-slate-400">${client.mac}</td>
+                    <td class="py-3 px-4 text-slate-300">${client.iface}</td>
+                    <td class="py-3 px-4">
+                        <span class="text-cyan-400">↓ ${client.down}</span>
+                        <span class="text-slate-500 mx-1">/</span>
+                        <span class="text-violet-400">↑ ${client.up}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="inline-flex items-center gap-1.5 text-emerald-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Aktif
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        /**
+         * SYSTEM LOG FEED & LOG VIEWER MODAL
+         */
+        function seedInitialEvents() {
+            addSystemEvent('kernel: ZFS pool tank-raidz1 imported cleanly (0 errors)', 'emerald');
+            addSystemEvent('pihole-FTL[1420]: Blocked ads.telemetry-tracker.io from 192.168.1.54', 'amber');
+            addSystemEvent('systemd[1]: Finished Daily ZFS Snapshot & Trim.', 'cyan');
+            addSystemEvent('wireguard: Peer handshake completed (103.147.82.19:51820)', 'emerald');
+        }
+
+        function addSystemEvent(message, color = 'cyan') {
+            const feed = document.getElementById('system-events-feed');
+            if (!feed) return;
+            const now = new Date().toTimeString().split(' ')[0];
+            const colorMap = {
+                emerald: 'text-emerald-400',
+                amber: 'text-amber-400',
+                rose: 'text-rose-400',
+                cyan: 'text-cyan-400'
+            };
+            const item = document.createElement('div');
+            item.className = 'p-2.5 rounded-xl bg-obsidian-950/70 border border-white/5';
+            item.innerHTML = `<span class="text-slate-500">[${now}]</span> <span class="${colorMap[color] || 'text-slate-200'}">${message}</span>`;
+            feed.prepend(item);
+            if (feed.children.length > 20) feed.lastChild.remove();
+        }
+
+        function openServiceLogs(name) {
+            appState.activeLogContainer = name;
+            const modal = document.getElementById('log-viewer-modal');
+            document.getElementById('log-modal-title').textContent = `Live Logs: ${name}`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const now = new Date().toISOString();
+            appState.activeLogLines = [
+                { level: 'INFO', text: `${now} [INFO] Initializing worker threads for ${name}...` },
+                { level: 'INFO', text: `${now} [INFO] Connected to internal bridge network 172.18.0.1` },
+                { level: 'INFO', text: `${now} [INFO] Healthcheck endpoint /api/health returned HTTP 200 OK` },
+                { level: 'WARN', text: `${now} [WARN] Cache buffer utilization reached 74%, trimming stale entries` },
+                { level: 'INFO', text: `${now} [INFO] TLS certificate valid for 82 days (Let's Encrypt ECDSA)` }
+            ];
+            renderModalLogs();
+        }
+
+        function appendSimulatedContainerLog() {
+            const levels = ['INFO', 'INFO', 'INFO', 'WARN', 'ERROR'];
+            const msgs = [
+                'Processed incoming API request in 4.2ms (200 OK)',
+                'Background sync worker completed batch #4821',
+                'Memory pool heartbeat verified: heap healthy',
+                'High latency spike detected on upstream DNS socket (42ms)',
+                'Connection reset by peer 192.168.1.92 (retrying automatically)'
+            ];
+            const idx = Math.floor(Math.random() * levels.length);
+            const ts = new Date().toISOString();
+            appState.activeLogLines.push({
+                level: levels[idx],
+                text: `${ts} [${levels[idx]}] ${msgs[idx]}`
+            });
+            if (appState.activeLogLines.length > 80) appState.activeLogLines.shift();
+            renderModalLogs();
+        }
+
+        function renderModalLogs() {
+            const container = document.getElementById('log-modal-content');
+            const filter = document.getElementById('log-level-filter').value;
+            if (!container) return;
+
+            const filtered = appState.activeLogLines.filter(l => filter === 'ALL' || l.level === filter);
+            container.innerHTML = filtered.map(line => {
+                let cls = 'text-slate-300';
+                if (line.level === 'WARN') cls = 'text-amber-400';
+                if (line.level === 'ERROR') cls = 'text-rose-400';
+                return `<div class="${cls}">${line.text}</div>`;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function closeLogModal() {
+            appState.activeLogContainer = null;
+            const modal = document.getElementById('log-viewer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * INTERACTIVE WEB SSH TERMINAL SIMULATOR
+         */
+        function handleTerminalCommand(e) {
+            e.preventDefault();
+            const input = document.getElementById('terminal-input');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+            input.value = '';
+            executeTerminalCommand(cmd);
+        }
+
+        function runTerminalQuickCmd(cmd) {
+            executeTerminalCommand(cmd);
+        }
+
+        function executeTerminalCommand(rawCmd) {
+            const out = document.getElementById('terminal-output');
+            const promptLine = document.createElement('div');
+            promptLine.innerHTML = `<span class="text-emerald-400 font-semibold">root@nexus-node-01:~#</span> <span class="text-white">${escapeHtml(rawCmd)}</span>`;
+            out.appendChild(promptLine);
+
+            const parts = rawCmd.toLowerCase().split(/\s+/);
+            const base = parts[0];
+            const response = document.createElement('pre');
+            response.className = 'whitespace-pre-wrap text-slate-300 text-xs font-mono pl-2 border-l-2 border-white/10';
+
+            if (base === 'clear') {
+                clearTerminal();
+                return;
+            } else if (base === 'help') {
+                response.innerHTML = `<span class="text-accent font-semibold">Perintah yang tersedia di NexusCore Shell:</span>
+  neofetch      - Tampilkan spesifikasi perangkat keras & OS server
+  htop          - Ringkasan proses teratas & penggunaan CPU/RAM
+  docker ps     - Daftar container Docker yang sedang berjalan
+  df -h         - Kapasitas partisi filesystem & ZFS dataset
+  zpool status  - Status kesehatan pool ZFS RAIDZ1
+  uptime        - Waktu aktif server dan rata-rata beban (load average)
+  ping [host]   - Uji konektivitas ICMP ke host tujuan
+  clear         - Bersihkan layar terminal`;
+            } else if (base === 'neofetch') {
+                response.innerHTML = `<span class="text-accent">       .---.        root@${appState.serverName}</span>
+<span class="text-accent">      /     \\       -----------------------</span>
+<span class="text-accent">     | () () |      OS:</span> Proxmox VE 8.2.4 (Debian 12 bookworm) x86_64
+<span class="text-accent">      \\  ^  /       Kernel:</span> 6.8.12-2-pve
+<span class="text-accent">       |||||        CPU:</span> AMD Ryzen 9 7950X (32) @ 5.70GHz
+<span class="text-accent">       |||||        GPU:</span> Intel Arc A380 DG2 (6GB GDDR6)
+                    <span class="text-accent">Memory:</span> ${document.getElementById('gauge-ram-gb')?.textContent || '79.4 / 128 GB'}
+                    <span class="text-accent">ZFS Pool:</span> tank-raidz1 (24TB Raw • ONLINE)`;
+            } else if (base === 'htop') {
+                response.textContent = `  PID USER      PRI  NI  VIRT   RES   SHR S  CPU% MEM%   TIME+  Command
+ 4102 root       20   0 18.4G 4.12G  112M S   8.4  3.2 142:18.2 /usr/lib/plexmediaserver/Plex Media Server
+ 1890 root       20   0 36.2G 32.0G   48M S   5.2 25.0 612:04.9 kvm -id 101 -name VM-101-TrueNAS-Scale
+ 5211 node       20   0  8.1G 3.20G   84M S   2.9  2.5  89:44.1 node /usr/src/app/dist/main.js (immich)
+ 1420 pihole     20   0  412M  184M   24M S   0.4  0.1  31:12.0 /usr/bin/pihole-FTL`;
+            } else if (rawCmd.toLowerCase().startsWith('docker')) {
+                const running = appState.containers.filter(c => c.type === 'Docker' && c.status === 'running');
+                const lines = running.map(c => `${c.id.padEnd(10)} ${c.image.padEnd(36)} "Up 14 days"   ${c.ports}`);
+                response.textContent = `CONTAINER ID   IMAGE                                STATUS        PORTS\n` + lines.join('\n');
+            } else if (rawCmd.toLowerCase().startsWith('df')) {
+                response.textContent = `Filesystem            Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2        1.8T  760G  1.0T  42% /
+tank-raidz1           22T   13T   9.0T  58% /tank
+tank-raidz1/media     14T   9.4T  4.6T  67% /tank/media
+tank-raidz1/nextcloud 6.0T  2.8T  3.2T  46% /tank/nextcloud`;
+            } else if (rawCmd.toLowerCase().startsWith('zpool')) {
+                response.textContent = `  pool: tank-raidz1
+ state: ONLINE
+  scan: scrub repaired 0B in 04:12:19 with 0 errors
+config:
+        NAME        STATE     READ WRITE CKSUM
+        tank-raidz1 ONLINE       0     0     0
+          raidz1-0  ONLINE       0     0     0
+            sda     ONLINE       0     0     0
+            sdb     ONLINE       0     0     0
+            sdc     ONLINE       0     0     0
+            sdd     ONLINE       0     0     0`;
+            } else if (base === 'uptime') {
+                response.textContent = ` ${new Date().toTimeString().split(' ')[0]} up ${document.getElementById('stat-uptime')?.textContent},  1 user,  load average: ${document.getElementById('sidebar-load')?.textContent}`;
+            } else if (base === 'ping') {
+                const target = parts[1] || '1.1.1.1';
+                response.textContent = `PING ${target} (${target}) 56(84) bytes of data.
+64 bytes from ${target}: icmp_seq=1 ttl=58 time=2.14 ms
+64 bytes from ${target}: icmp_seq=2 ttl=58 time=1.98 ms
+64 bytes from ${target}: icmp_seq=3 ttl=58 time=2.05 ms
+--- ${target} ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms`;
+            } else {
+                response.innerHTML = `<span class="text-rose-400">zsh: command not found: ${escapeHtml(base)}</span> — Ketik <span class="text-accent">'help'</span> untuk daftar perintah.`;
+            }
+
+            out.appendChild(response);
+            out.scrollTop = out.scrollHeight;
+        }
+
+        function clearTerminal() {
+            const out = document.getElementById('terminal-output');
+            if (out) out.innerHTML = `<div class="text-slate-400">Terminal dibersihkan. Ketik <span class="text-accent">'help'</span> untuk bantuan.</div>`;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        /**
+         * COMMAND PALETTE (CTRL + K)
+         */
+        function openCommandPalette() {
+            const modal = document.getElementById('command-palette-modal');
+            const input = document.getElementById('cmd-palette-input');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            input.value = '';
+            filterCommandPalette();
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeCommandPalette() {
+            const modal = document.getElementById('command-palette-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function filterCommandPalette() {
+            const q = (document.getElementById('cmd-palette-input')?.value || '').toLowerCase();
+            const resultsBox = document.getElementById('cmd-palette-results');
+
+            const navActions = [
+                { label: 'Buka Ringkasan Sistem & Telemetri', sub: 'Navigasi Tab', icon: 'layout-dashboard', action: () => switchTab('overview') },
+                { label: 'Buka Direktori Layanan & Aplikasi', sub: 'Navigasi Tab', icon: 'grid', action: () => switchTab('apps') },
+                { label: 'Buka Manajer Docker & VM', sub: 'Navigasi Tab', icon: 'boxes', action: () => switchTab('containers') },
+                { label: 'Buka Storage & ZFS Pool Health', sub: 'Navigasi Tab', icon: 'hard-drive', action: () => switchTab('storage') },
+                { label: 'Buka Web SSH Terminal', sub: 'Console', icon: 'terminal', action: () => switchTab('terminal') },
+                { label: 'Tambah Layanan Baru', sub: 'Aksi Cepat', icon: 'plus-circle', action: () => openAddServiceModal() }
+            ];
+
+            const serviceActions = appState.services.map(s => ({
+                label: `Luncurkan ${s.name}`,
+                sub: `${s.url} (Port ${s.port})`,
+                icon: s.icon || 'external-link',
+                action: () => window.open(s.url, '_blank')
+            }));
+
+            const combined = [...navActions, ...serviceActions].filter(item =>
+                item.label.toLowerCase().includes(q) || item.sub.toLowerCase().includes(q)
+            );
+
+            resultsBox.innerHTML = combined.slice(0, 10).map((item, idx) => `
+                <button onclick="executePaletteAction(${idx})" data-idx="${idx}" class="palette-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-accent-soft text-left transition group">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="${item.icon}" class="w-4 h-4 text-accent"></i>
+                        <div>
+                            <p class="text-xs font-medium text-white group-hover:text-accent">${item.label}</p>
+                            <p class="text-[10px] font-mono text-slate-400">${item.sub}</p>
+                        </div>
+                    </div>
+                    <i data-lucide="corner-down-left" class="w-3.5 h-3.5 text-slate-500"></i>
+                </button>
+            `).join('');
+
+            window._paletteFiltered = combined.slice(0, 10);
+            lucide.createIcons();
+        }
+
+        function executePaletteAction(idx) {
+            const item = window._paletteFiltered?.[idx];
+            closeCommandPalette();
+            if (item && item.action) item.action();
+        }
+
+        /**
+         * ADD SERVICE MODAL & SETTINGS
+         */
+        function openAddServiceModal() {
+            const modal = document.getElementById('add-service-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddServiceModal() {
+            const modal = document.getElementById('add-service-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAddServiceSubmit(e) {
+            e.preventDefault();
+            const newService = {
+                id: 'srv-' + Date.now(),
+                name: document.getElementById('new-srv-name').value.trim(),
+                category: document.getElementById('new-srv-cat').value,
+                port: document.getElementById('new-srv-port').value.trim(),
+                url: document.getElementById('new-srv-url').value.trim(),
+                desc: document.getElementById('new-srv-desc').value.trim(),
+                status: 'online',
+                latency: Math.floor(Math.random() * 5) + 2,
+                cpu: '0.4%',
+                ram: '180 MB',
+                icon: 'box'
+            };
+
+            appState.services.unshift(newService);
+            saveStateToStorage();
+            updateServiceCounts();
+            renderOverviewServices();
+            renderServicesGrid();
+            closeAddServiceModal();
+            document.getElementById('add-service-form').reset();
+            showToast(`Layanan "${newService.name}" berhasil ditambahkan!`, 'success');
+        }
+
+        function setAccentTheme(accent) {
+            appState.accent = accent;
+            applyThemeAndIdentity();
+            saveStateToStorage();
+            drawTelemetryCharts();
+            showToast(`Tema aksen diubah ke ${accent.toUpperCase()}`, 'success');
+        }
+
+        function saveServerSettings() {
+            const val = document.getElementById('setting-server-name').value.trim();
+            if (val) {
+                appState.serverName = val;
+                applyThemeAndIdentity();
+                saveStateToStorage();
+                showToast(`Hostname diperbarui menjadi ${val}`, 'success');
+            }
+        }
+
+        function updatePollingInterval(ms) {
+            appState.pollingRate = Number(ms) || 1000;
+            applyThemeAndIdentity();
+            saveStateToStorage();
+            startTelemetryLoop();
+            showToast(`Interval polling diubah ke ${(appState.pollingRate / 1000).toFixed(1)} detik`, 'info');
+        }
+
+        function exportConfigJson() {
+            const jsonStr = JSON.stringify({
+                serverName: appState.serverName,
+                accent: appState.accent,
+                pollingRate: appState.pollingRate,
+                services: appState.services
+            }, null, 2);
+
+            document.getElementById('import-json-textarea').value = jsonStr;
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${appState.serverName.toLowerCase()}-dashboard-config.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Konfigurasi dashboard berhasil diekspor ke JSON.', 'success');
+        }
+
+        function importConfigJson() {
+            try {
+                const raw = document.getElementById('import-json-textarea').value.trim();
+                const parsed = JSON.parse(raw);
+                if (parsed.serverName) appState.serverName = parsed.serverName;
+                if (parsed.accent) appState.accent = parsed.accent;
+                if (parsed.pollingRate) appState.pollingRate = parsed.pollingRate;
+                if (Array.isArray(parsed.services)) appState.services = parsed.services;
+
+                saveStateToStorage();
+                applyThemeAndIdentity();
+                renderOverviewServices();
+                renderServicesGrid();
+                startTelemetryLoop();
+                showToast('Konfigurasi JSON berhasil diterapkan!', 'success');
+            } catch (e) {
+                showToast('Format JSON tidak valid. Periksa kembali sintaksnya.', 'error');
+            }
+        }
+
+        function resetAllDefaultData() {
+            localStorage.removeItem('nexuscore_homelab_v1');
+            appState.serverName = 'NEXUS-NODE-01';
+            appState.accent = 'cyan';
+            appState.pollingRate = 1000;
+            appState.services = [...DEFAULT_SERVICES];
+            applyThemeAndIdentity();
+            renderOverviewServices();
+            renderServicesGrid();
+            startTelemetryLoop();
+            showToast('Seluruh pengaturan dan layanan dikembalikan ke default.', 'info');
+        }
+
+        /**
+         * UTILITIES: CLOCK, PUBLIC IP TOGGLE, TOAST NOTIFICATIONS
+         */
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour12: false });
+            const el = document.getElementById('header-clock');
+            if (el) el.textContent = `${timeStr} WIB`;
+        }
+
+        function togglePublicIp() {
+            appState.publicIpVisible = !appState.publicIpVisible;
+            const el = document.getElementById('public-ip-text');
+            if (el) {
+                el.textContent = appState.publicIpVisible ? '103.147.194.82' : '103.147.•••.82';
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'border-emerald-500/40 bg-obsidian-900/95 text-emerald-300',
+                error: 'border-rose-500/40 bg-obsidian-900/95 text-rose-300',
+                info: 'border-accent-soft bg-obsidian-900/95 text-slate-100'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>

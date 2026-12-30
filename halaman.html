@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website OSIS Sekolah</title>
+    <link rel="stylesheet" href="warna.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <h1>OSIS Sekolah</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#home">Beranda</a></li>
+                <li><a href="#agenda">Agenda</a></li>
+                <li><a href="#kontak">Kontak</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home">
+        <h2>Selamat datang di Website OSIS!</h2>
+        <p>Website resmi OSIS sekolah untuk informasi terbaru dan kegiatan.</p>
+    </section>
+
+    <section id="agenda">
+        <h2>Agenda Kegiatan OSIS</h2>
+        <ul id="agenda-list">
+            <li>Kegiatan A - 1 Februari 2025</li>
+            <li>Kegiatan B - 15 Februari 2025</li>
+            <li>Kegiatan C - 5 Maret 2025</li>
+        </ul>
+    </section>
+
+    <section id="kontak">
+        <h2>Kontak Kami</h2>
+        <p>Jika ada pertanyaan, hubungi kami di:</p>
+        <form id="contact-form">
+            <label for="name">Nama:</label>
+            <input type="text" id="name" required><br>
+            
+            <label for="email">Email:</label>
+            <input type="email" id="email" required><br>
+
+            <label for="message">Pesan:</label>
+            <textarea id="message" required></textarea><br>
+
+            <button type="submit">Kirim Pesan</button>
+        </form>
+        <p id="response"></p>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 OSIS Sekolah</p>
+    </footer>
+
+    <script src="js.js"></script>
+</body>
+</html>

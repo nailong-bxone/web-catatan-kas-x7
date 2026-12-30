@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Lomba SPOTESHA</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="rama.css">
+</head>
+<body>
+
+    <!-- Background Dekorasi Animasi -->
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <!-- Modal Sambutan (Welcome Popup) -->
+    <div id="welcomeModal" class="modal-overlay active">
+        <div class="modal-card bounce-in">
+            <div class="modal-icon">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2>Selamat Datang di SPOTESHA! 🎉</h2>
+            <p class="welcome-text">
+                "Halo, mohon untuk mengisi daftar absensi lomba dulu ya sebelum mengikuti kegiatan <strong>SPOTESHA</strong>!"
+            </p>
+            <button id="closeWelcomeBtn" class="btn btn-primary btn-pulse">
+                Siap, Isi Absensi <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Login Admin -->
+    <div id="adminLoginModal" class="modal-overlay">
+        <div class="modal-card">
+            <button class="close-modal-x" id="closeAdminLogin">&times;</button>
+            <div class="modal-icon admin-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3>Akses Khusus Panitia / Admin</h3>
+            <p class="subtitle-small">Masukkan kode rahasia untuk melihat data absensi.</p>
+            <div class="input-group">
+                <input type="password" id="adminCodeInput" placeholder="Masukkan Kode Admin..." autocomplete="off">
+            </div>
+            <p id="adminErrorMsg" class="error-text"></p>
+            <button id="submitAdminLogin" class="btn btn-dark full-width">
+                Buka Dashboard <i class="fa-solid fa-unlock"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Kontainer Utama -->
+    <div class="container">
+        <!-- Header & Kalender Otomatis -->
+        <header class="app-header">
+            <div class="brand">
+                <span class="badge-event">EVENT RESMI</span>
+                <h1>ABSENSI <span>SPOTESHA</span></h1>
+            </div>
+            
+            <div class="calendar-widget">
+                <div class="cal-icon">
+                    <i class="fa-regular fa-calendar-check"></i>
+                </div>
+                <div class="cal-info">
+                    <span id="liveDayBadge" class="day-badge">Memuat Hari...</span>
+                    <p id="liveDateText" class="date-text">Memuat Tanggal...</p>
+                </div>
+                <button id="openAdminBtn" class="btn-admin-trigger" title="Akses Admin">
+                    <i class="fa-solid fa-user-lock"></i> Admin
+                </button>
+            </div>
+        </header>
+
+        <!-- Tampilan Form Absensi Peserta -->
+        <main id="participantSection" class="card-glass fade-in">
+            <div class="card-header">
+                <h2>Formulir Kehadiran Peserta</h2>
+                <p>Pilih <strong>1 cabang lomba</strong> yang sesuai dengan jadwal hari ini. Data tidak dapat diisi ganda.</p>
+            </div>
+
+            <form id="attendanceForm">
+                <!-- 1. Pilihan Kelas -->
+                <div class="form-group">
+                    <label for="kelasSelect"><i class="fa-solid fa-chalkboard-user"></i> 1. Pilih Kelas</label>
+                    <div class="select-wrapper">
+                        <select id="kelasSelect" required>
+                            <option value="" disabled selected>-- Pilih Kelas Kamu --</option>
+                            <!-- Opsi kelas X1-X10, XI-1-XI10, XII1-XII10 diisi otomatis oleh JS -->
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-arrow"></i>
+                    </div>
+                </div>
+
+                <!-- 2. Input Nama Manual -->
+                <div class="form-group">
+                    <label for="namaInput"><i class="fa-solid fa-id-card"></i> 2. Nama Lengkap Peserta</label>
+                    <input type="text" id="namaInput" placeholder="Ketik nama lengkap kamu di sini..." required autocomplete="off">
+                </div>
+
+                <!-- 3. Pilihan Lomba Otomatis Sesuai Hari -->
+                <div class="form-group">
+                    <label><i class="fa-solid fa-medal"></i> 3. Pilih Cabang Lomba Hari Ini (<span id="formDayName">Hari Ini</span>)</label>
+                    <p class="helper-text">*Hanya lomba yang bertanding hari ini yang muncul & hanya bisa pilih 1.</p>
+                    
+                    <div id="lombaContainer" class="lomba-grid">
+                        <!-- Kartu Lomba Radio Button diisi otomatis oleh JS sesuai hari -->
+                    </div>
+                </div>
+
+                <!-- Tombol Submit -->
+                <button type="submit" class="btn btn-primary btn-submit full-width">
+                    <span>Kirim Absensi Sekarang</span>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+
+            <!-- Notifikasi Sukses setelah Absen -->
+            <div id="successBox" class="success-box hidden">
+                <div class="check-anim">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h3>Absensi Berhasil Tercatat!</h3>
+                <p id="successDetail"></p>
+                <button id="resetFormBtn" class="btn btn-outline">Isi untuk Peserta Lain</button>
+            </div>
+        </main>
+
+        <!-- Tampilan Dashboard Admin (Tersembunyi secara default) -->
+        <section id="adminSection" class="card-glass hidden fade-in">
+            <div class="admin-header">
+                <div>
+                    <span class="badge-admin">MODE ADMIN</span>
+                    <h2>Data Responden Absensi SPOTESHA</h2>
+                </div>
+                <div class="admin-actions">
+                    <button id="exportCsvBtn" class="btn btn-success">
+                        <i class="fa-solid fa-file-excel"></i> Unduh CSV/Excel
+                    </button>
+                    <button id="logoutAdminBtn" class="btn btn-danger-outline">
+                        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistik Ringkas -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-label">Total Peserta Hadir</span>
+                    <h3 id="totalPesertaCount">0</h3>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Lomba Aktif Hari Ini</span>
+                    <h3 id="activeLombaCount">0</h3>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Hari Jadwal</span>
+                    <h3 id="adminDayDisplay">-</h3>
+                </div>
+            </div>
+
+            <!-- Filter & Pencarian -->
+            <div class="filter-bar">
+                <input type="text" id="searchAdminInput" placeholder="Cari nama atau kelas...">
+                <select id="filterHariAdmin">
+                    <option value="ALL">Semua Hari</option>
+                    <option value="Senin">Senin</option>
+                    <option value="Selasa">Selasa</option>
+                    <option value="Rabu">Rabu</option>
+                    <option value="Kamis">Kamis</option>
+                    <option value="Jumat">Jumat</option>
+                    <option value="Sabtu">Sabtu</option>
+                    <option value="Minggu">Minggu</option>
+                </select>
+                <button id="clearAllDataBtn" class="btn btn-danger-small" title="Hapus Semua Data">
+                    <i class="fa-solid fa-trash"></i> Reset Data
+                </button>
+            </div>
+
+            <!-- Tabel Hasil -->
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Waktu & Hari</th>
+                            <th>Kelas</th>
+                            <th>Nama Peserta</th>
+                            <th>Cabang Lomba</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody">
+                        <!-- Data responden muncul di sini -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="rama.js"></script>
+</body>
+</html>

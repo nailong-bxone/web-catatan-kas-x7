@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <title>Kalkulator sederhana</title>
+    <style>
+body{
+  background-color: rgb(110, 133, 207);
+}
+.container {
+  height: 100vh;
+  width: 100%;
+  background: color #303136;
+  display: flex;
+  align-items: center;
+  justify-content: center; 
+}
+
+.kalkulator {
+  background-color: #171717;
+  padding: 26px;
+  border-radius: 20px;
+}
+
+input {
+  width: 330px;
+  padding: 25px;
+  margin: 10px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 45px;
+  text-align: right;
+  color: #fff;
+}
+
+input::placeholder {
+  color: #fff;
+}
+
+button {
+  border: none;
+  outline: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  background-color: #303136;
+  font-size: 21px;
+  font-weight: 600;
+  color: white;
+  margin: 10px;
+  cursor: pointer;
+}
+
+.hasil{
+  width: 144px;
+  color: white;
+  background-color: orange;
+  font-weight: 700;
+}
+
+.main {
+  color: white;
+  background-color: orange;
+  font-weight: 400;
+}
+
+.operator {
+ color: white;
+ background-color: blueviolet;
+}
+
+.button{
+  max-width: 30em;
+  display: flex;
+  margin: auto;
+  margin-top: 40vh;
+  justify-content: space-around;
+  box-shadow: 8px 8px 20px rgb(49, 57, 82), -8px -8px -20px rgb(129,151,223);
+  border-radius: 30px;
+}
+
+.button a{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  box-shadow: 5px 5px 10px #acacac, -5px -5px 10px white;
+  font-size: 1.5em;
+  color: black;
+  text-decoration: none;
+}
+
+.button a:active {
+  box-shadow: 5px 5px 10px #acacac, -5px -5px 10px white inset;
+}
+
+
+    </style>
+  </head>
+  <body>
+    <div class="container">
+       <div class="kalkulator">
+          <input type="text" placeholder="0" id="inputbox">
+
+         <div>
+          <button class="main">AC</button>
+          <button class="main">DE</button>
+          <button class="operator">%</button>
+          <button class="operator">/</button>
+         </div> 
+       
+         <div>
+          <button>7</button>
+          <button>8</button>
+          <button>9</button>
+          <button class="operator">*</button>
+         </div>
+
+         <div>
+          <button>6</button>
+          <button>5</button>
+          <button>4</button>
+          <button class="operator">+</button>
+         </div>
+
+         <div>
+          <button>3</button>
+          <button>2</button>
+          <button>1</button>
+          <button class="operator">-</button>
+         </div>
+
+         <div>
+          <button>0</button>
+          <button>.</button>
+          <button class="hasil">=</button>
+         </div>
+       </div>
+    </div>
+    <div class="button">
+      <a href="https://www.youtube.com/"><i class="bx bxs-youtube"></i></a>
+      <a href="https://www.instagram.com/"><i class="bx bxs-instagram"></i></a>
+      <a href="https://www.facebook.com"><i class="bx bxs-facebook"></i></a>
+      <a href="https://www.twitter.com"><i class="bx bxs-twitter"></i></a>
+      <a href="https://www.whatsapp.com/"><i class="bx bxs-whatSapp"></i></a>
+    </div>
+    <script src="kalkulator.js"></script>
+  </body>
+</html>
+

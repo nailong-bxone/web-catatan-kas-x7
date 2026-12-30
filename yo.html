@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova — Mobile Banking Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{ 
+    --bg:#0E0B25;
+    --bg-glow:#1B1450;
+    --surface:#FFFFFF;
+    --surface-soft:#F4F2FC;
+    --ink:#15122E;
+    --ink-soft:#6E6B8C;
+    --primary:#4B3AF0;
+    --primary-deep:#241C6B;
+    --primary-bright:#7C6CFF;
+    --mint:#00D2A0;
+    --coral:#FF6B6B;
+    --gold:#FFB020;
+    --line:#E8E5F7;
+    --radius-card:26px;
+    --radius-sm:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, var(--bg-glow) 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #2A1A5E 0%, transparent 50%),
+      var(--bg);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+    color:var(--ink);
+  }
+  .stage{
+    display:flex;
+    align-items:center;
+    gap:64px;
+    max-width:1100px;
+    width:100%;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  /* ---------- Brand panel ---------- */
+  .brand{
+    color:#EDEBFF;
+    max-width:360px;
+    flex:1 1 300px;
+  }
+  .brand .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--mint);
+    background:rgba(0,210,160,.1);
+    border:1px solid rgba(0,210,160,.3);
+    padding:6px 12px;
+    border-radius:999px;
+    margin-bottom:22px;
+  }
+  .brand .eyebrow::before{
+    content:"";
+    width:6px;height:6px;border-radius:50%;
+    background:var(--mint);
+    box-shadow:0 0 0 4px rgba(0,210,160,.2);
+  }
+  .brand h1{
+    font-family:'Sora',sans-serif;
+    font-weight:800;
+    font-size:44px;
+    line-height:1.08;
+    letter-spacing:-.02em;
+    margin-bottom:18px;
+  }
+  .brand h1 span{color:var(--primary-bright);}
+  .brand p{
+    font-size:15.5px;
+    line-height:1.65;
+    color:#B7B3E0;
+    margin-bottom:28px;
+  }
+  .brand .feats{list-style:none; display:flex; flex-direction:column; gap:14px; margin-bottom:32px;}
+  .brand .feats li{
+    display:flex; align-items:center; gap:12px;
+    font-size:14.5px; color:#DAD7F5;
+  }
+  .brand .feats li .dot{
+    width:30px;height:30px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(124,108,255,.15);
+    border:1px solid rgba(124,108,255,.35);
+    flex-shrink:0;
+  }
+  .brand .feats li .dot svg{width:15px;height:15px;stroke:var(--primary-bright);}
+  .brand .cta-row{display:flex; gap:12px; align-items:center;}
+  .brand .cta{
+    font-family:'Sora',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    background:var(--primary-bright);
+    color:#0E0B25;
+    border:none;
+    padding:13px 22px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 10px 24px -8px rgba(124,108,255,.6);
+  }
+  .brand .cta:hover{transform:translateY(-2px);}
+  .brand .cta.ghost{
+    background:transparent;
+    color:#EDEBFF;
+    border:1px solid rgba(255,255,255,.22);
+    box-shadow:none;
+  }
+ 
+  /* ---------- Phone frame ---------- */
+  .phone-wrap{position:relative; flex:0 0 auto;}
+  .phone{
+    width:375px;
+    height:790px;
+    background:#050415;
+    border-radius:52px;
+    padding:14px;
+    box-shadow:
+      0 40px 80px -20px rgba(0,0,0,.65),
+      0 0 0 1px rgba(255,255,255,.06),
+      inset 0 0 0 2px rgba(255,255,255,.04);
+    position:relative;
+  }
+  .phone::before{ /* notch */
+    content:"";
+    position:absolute;
+    top:14px; left:50%; transform:translateX(-50%);
+    width:120px; height:26px;
+    background:#050415;
+    border-radius:0 0 18px 18px;
+    z-index:30;
+  }
+  .screen{
+    width:100%; height:100%;
+    background:var(--surface-soft);
+    border-radius:38px;
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .statusbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 26px 4px;
+    font-family:'Sora',sans-serif;
+    font-size:13px; font-weight:600;
+    color:var(--ink);
+    flex-shrink:0;
+    position:relative; z-index:20;
+  }
+  .statusbar .icons{display:flex; gap:5px; align-items:center;}
+  .statusbar svg{width:16px;height:16px;}
+ 
+  .views{position:relative; flex:1; overflow:hidden;}
+  .view{
+    position:absolute; inset:0;
+    overflow-y:auto;
+    padding:6px 22px 100px;
+    opacity:0; visibility:hidden;
+    transform:translateY(10px);
+    transition:opacity .32s ease, transform .32s ease, visibility .32s;
+  }
+  .view.active{opacity:1; visibility:visible; transform:translateY(0);}
+  .view::-webkit-scrollbar{display:none;}
+ 
+  /* ---------- Bottom nav ---------- */
+  .tabbar{
+    position:absolute; left:14px; right:14px; bottom:14px;
+    background:rgba(21,18,46,.92);
+    backdrop-filter:blur(10px);
+    border-radius:22px;
+    display:flex;
+    padding:10px 8px;
+    z-index:40;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,.5);
+  }
+  .tabbar button{
+    flex:1;
+    background:none; border:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    padding:6px 0;
+    color:#8C88B8;
+    font-family:'Inter',sans-serif;
+    font-size:10.5px;
+    font-weight:600;
+    border-radius:14px;
+    transition:color .2s ease;
+  }
+  .tabbar button svg{width:20px;height:20px; stroke:#8C88B8; transition:stroke .2s ease;}
+  .tabbar button.active{color:#fff;}
+  .tabbar button.active{background:linear-gradient(135deg, var(--primary-bright), var(--primary));}
+  .tabbar button.active svg{stroke:#fff;}
+ 
+  /* ---------- shared bits ---------- */
+  h2.section-title{
+    font-family:'Sora',sans-serif;
+    font-size:15px; font-weight:700;
+    color:var(--ink);
+    margin:22px 0 12px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  h2.section-title .see-all{font-family:'Inter'; font-size:12px; font-weight:600; color:var(--primary);}
+  .card-surface{
+    background:var(--surface);
+    border-radius:var(--radius-card);
+    box-shadow:0 10px 30px -14px rgba(36,28,107,.18);
+  }
+ 
+  /* ---------- LOGIN screen ---------- */
+  #view-login{padding-top:0;}
+  .login-hero{
+    height:230px;
+    margin:0 -22px 26px;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(255,255,255,.18), transparent 55%),
+      linear-gradient(155deg, var(--primary-bright), var(--primary-deep) 75%);
+    border-radius:0 0 44px 44px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:#fff;
+    text-align:center;
+    padding:0 30px;
+    position:relative;
+    overflow:hidden;
+  }
+  .login-hero .glyph{
+    width:56px;height:56px;border-radius:16px;
+    background:rgba(255,255,255,.18);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:16px;
+    border:1px solid rgba(255,255,255,.3);
+  }
+  .login-hero .glyph svg{width:28px;height:28px; stroke:#fff;}
+  .login-hero h1{font-family:'Sora',sans-serif; font-size:21px; font-weight:700; margin-bottom:6px;}
+  .login-hero p{font-size:12.5px; color:rgba(255,255,255,.8); max-width:230px; line-height:1.5;}
+  .field{margin-bottom:14px;}
+  .field label{font-size:11.5px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:6px; letter-spacing:.02em;}
+  .field .input{
+    display:flex; align-items:center; gap:10px;
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:13px 14px;
+  }
+  .field .input svg{width:17px;height:17px; stroke:var(--ink-soft); flex-shrink:0;}
+  .field .input input{
+    border:none; outline:none; background:none;
+    font-family:'Inter'; font-size:13.5px; color:var(--ink); width:100%;
+  }
+  .row-between{display:flex; align-items:center; justify-content:space-between; margin:14px 0 20px;}
+  .row-between .chk{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ink-soft);}
+  .row-between .chk .box{width:15px;height:15px;border-radius:5px;border:1.5px solid var(--line); background:var(--primary); position:relative;}
+  .row-between .chk .box::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);}
+  .row-between .forgot{font-size:12px; font-weight:600; color:var(--primary);}
+  .btn-primary{
+    width:100%; border:none; cursor:pointer;
+    background:linear-gradient(135deg, var(--primary-bright), var(--primary));
+    color:#fff; font-family:'Sora'; font-weight:700; font-size:14.5px;
+    padding:16px; border-radius:16px;
+    box-shadow:0 14px 26px -10px rgba(75,58,240,.55);
+    margin-bottom:14px;
+  }
+  .btn-secondary{
+    width:100%; cursor:pointer;
+    background:var(--surface); color:var(--ink);
+    border:1.5px solid var(--line);
+    font-family:'Sora'; font-weight:600; font-size:13.5px;
+    padding:14px; border-radius:16px;
+  }
+  .signup-line{text-align:center; font-size:12.5px; color:var(--ink-soft); margin-top:18px;}
+  .signup-line b{color:var(--primary); cursor:pointer;}
+ 
+  /* ---------- HOME screen ---------- */
+  .greet{display:flex; align-items:center; justify-content:space-between; padding-top:14px;}
+  .greet .who{display:flex; align-items:center; gap:11px;}
+  .avatar{width:42px;height:42px;border-radius:13px; background:linear-gradient(135deg,var(--gold),#FF8A3D); display:flex;align-items:center;justify-content:center; font-family:'Sora'; font-weight:800; color:#fff; font-size:16px;}
+  .greet .who .txt p{font-size:11px; color:var(--ink-soft);}
+  .greet .who .txt h3{font-family:'Sora'; font-size:14.5px; font-weight:700;}
+  .bell{width:38px;height:38px;border-radius:12px; background:var(--surface); display:flex;align-items:center;justify-content:center; position:relative; box-shadow:0 6px 16px -8px rgba(36,28,107,.25);}
+  .bell svg{width:17px;height:17px; stroke:var(--ink);}
+  .bell .dotnotif{position:absolute; top:8px; right:9px; width:6px;height:6px;border-radius:50%; background:var(--coral); box-shadow:0 0 0 2px var(--surface);}
+ 
+  .balance-card{
+    margin-top:20px;
+    padding:24px 22px;
+    border-radius:28px;
+    background:
+      radial-gradient(circle at 85% -10%, rgba(255,255,255,.16), transparent 55%),
+      repeating-linear-gradient(120deg, rgba(255,255,255,.045) 0 2px, transparent 2px 26px),
+      linear-gradient(150deg, var(--primary-bright) 0%, var(--primary) 55%, var(--primary-deep) 100%);
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 20px 40px -16px rgba(75,58,240,.55);
+  }
+  .balance-card .top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:22px;}
+  .balance-card .top p{font-size:11.5px; color:rgba(255,255,255,.75); margin-bottom:6px;}
+  .balance-card .top h2{font-family:'Sora'; font-weight:800; font-size:29px; font-variant-numeric:tabular-nums; letter-spacing:-.01em;}
+  .chip{width:34px;height:26px;border-radius:6px; background:linear-gradient(135deg,#FFE7A8,var(--gold)); position:relative;}
+  .chip::before,.chip::after{content:""; position:absolute; left:5px; right:5px; height:1.5px; background:rgba(0,0,0,.25);}
+  .chip::before{top:8px;} .chip::after{top:14px;}
+  .balance-card .bottom{display:flex; justify-content:space-between; align-items:flex-end;}
+  .balance-card .num{font-family:'Space Mono'; font-size:13px; letter-spacing:.06em; color:rgba(255,255,255,.85);}
+  .balance-card .brandmark{font-family:'Sora'; font-weight:800; font-size:13px; letter-spacing:.03em;}
+ 
+  .quick-actions{display:flex; justify-content:space-between; margin-top:22px;}
+  .qa{display:flex; flex-direction:column; align-items:center; gap:8px; flex:1;}
+  .qa .ic{width:52px;height:52px;border-radius:16px; background:var(--surface); display:flex;align-items:center;justify-content:center; box-shadow:0 8px 20px -10px rgba(36,28,107,.25); cursor:pointer; transition:transform .15s;}
+  .qa .ic:hover{transform:translateY(-3px);}
+  .qa .ic svg{width:20px;height:20px; stroke:var(--primary);}
+  .qa span{font-size:10.5px; font-weight:600; color:var(--ink-soft);}
+ 
+  .tx-item{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--surface); border-radius:18px; padding:13px 15px; margin-bottom:10px;
+    box-shadow:0 6px 18px -12px rgba(36,28,107,.2);
+  }
+  .tx-item .left{display:flex; align-items:center; gap:12px;}
+  .tx-icon{width:40px;height:40px;border-radius:12px; display:flex;align-items:center;justify-content:center; flex-shrink:0;}
+  .tx-icon svg{width:18px;height:18px;}
+  .tx-item .meta h4{font-family:'Sora'; font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:2px;}
+  .tx-item .meta p{font-size:10.5px; color:var(--ink-soft);}
+  .tx-amt{font-family:'Space Mono'; font-size:12.5px; font-weight:700;}
+  .tx-amt.pos{color:var(--mint);}
+  .tx-amt.neg{color:var(--coral);}
+ 
+  /* ---------- CARDS screen ---------- */
+  .card-stack{position:relative; height:200px; margin-top:16px;}
+  .bank-card{
+    position:absolute; top:0; left:0; right:0; height:190px;
+    border-radius:22px; padding:22px; color:#fff;
+    display:flex; flex-direction:column; justify-content:space-between;
+    box-shadow:0 20px 30px -16px rgba(0,0,0,.4);
+    transition:transform .3s ease;
+  }
+  .bank-card:nth-child(1){background:linear-gradient(135deg, var(--primary-bright), var(--primary-deep)); z-index:3;}
+  .bank-card:nth-child(2){background:linear-gradient(135deg,#2A2550,#100D2C); top:14px; transform:scale(.96); z-index:2; opacity:.85;}
+  .bank-card:nth-child(3){background:linear-gradient(135deg,#3A2F80,#1B1450); top:28px; transform:scale(.92); z-index:1; opacity:.6;}
+  .bank-card .r1{display:flex; justify-content:space-between; align-items:flex-start;}
+  .bank-card .r1 p{font-size:10.5px; color:rgba(255,255,255,.7);}
+  .bank-card .r1 h4{font-family:'Sora'; font-size:14px; margin-top:4px;}
+  .bank-card .num{font-family:'Space Mono'; font-size:15px; letter-spacing:.12em;}
+  .bank-card .r3{display:flex; justify-content:space-between; align-items:flex-end; font-size:10.5px; color:rgba(255,255,255,.75);}
+  .bank-card .r3 b{display:block; font-family:'Sora'; font-size:12px; color:#fff; margin-top:2px;}
+ 
+  .action-pill-row{display:flex; gap:10px; margin-top:20px;}
+  .pill{flex:1; background:var(--surface); border-radius:16px; padding:13px; text-align:center; box-shadow:0 6px 18px -12px rgba(36,28,107,.2); cursor:pointer;}
+  .pill svg{width:18px;height:18px; stroke:var(--primary); margin-bottom:6px;}
+  .pill span{display:block; font-size:11px; font-weight:600; color:var(--ink);}
+ 
+  .limit-card{margin-top:20px; padding:18px; }
+  .limit-card .lh{display:flex; justify-content:space-between; margin-bottom:10px;}
+  .limit-card .lh h4{font-family:'Sora'; font-size:13px;}
+  .limit-card .lh span{font-family:'Space Mono'; font-size:11px; color:var(--ink-soft);}
+  .bar-track{height:8px; border-radius:6px; background:var(--surface-soft); overflow:hidden;}
+  .bar-fill{height:100%; border-radius:6px; background:linear-gradient(90deg,var(--mint),var(--primary-bright));}
+ 
+  /* ---------- STATS screen ---------- */
+  .toggle-row{display:flex; background:var(--surface); border-radius:14px; padding:4px; margin-top:16px; box-shadow:0 6px 18px -12px rgba(36,28,107,.2);}
+  .toggle-row button{flex:1; border:none; background:none; padding:9px; border-radius:11px; font-family:'Sora'; font-size:11.5px; font-weight:600; color:var(--ink-soft); cursor:pointer;}
+  .toggle-row button.active{background:var(--primary); color:#fff;}
+ 
+  .stat-summary{display:flex; gap:12px; margin-top:18px;}
+  .stat-box{flex:1; background:var(--surface); border-radius:18px; padding:15px; box-shadow:0 6px 18px -12px rgba(36,28,107,.2);}
+  .stat-box p{font-size:10.5px; color:var(--ink-soft); margin-bottom:6px;}
+  .stat-box h3{font-family:'Sora'; font-size:17px; font-variant-numeric:tabular-nums;}
+  .stat-box.income h3{color:var(--mint);}
+  .stat-box.expense h3{color:var(--coral);}
+ 
+  .chart-card{margin-top:18px; padding:18px;}
+  .chart-card .ch-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .chart-card .ch-head h4{font-family:'Sora'; font-size:13px;}
+  .legend{display:flex; gap:12px;}
+  .legend span{display:flex; align-items:center; gap:5px; font-size:10px; color:var(--ink-soft);}
+  .legend i{width:8px;height:8px;border-radius:50%; display:inline-block;}
+ 
+  .cat-row{display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line);}
+  .cat-row:last-child{border-bottom:none;}
+  .cat-ic{width:38px;height:38px;border-radius:11px; display:flex;align-items:center;justify-content:center;}
+  .cat-ic svg{width:17px;height:17px;}
+  .cat-info{flex:1;}
+  .cat-info h5{font-family:'Sora'; font-size:12px; margin-bottom:5px;}
+  .cat-info .bar-track{height:6px;}
+  .cat-pct{font-family:'Space Mono'; font-size:11px; color:var(--ink-soft); width:34px; text-align:right;}
+ 
+  /* ---------- PROFILE screen ---------- */
+  .profile-head{display:flex; flex-direction:column; align-items:center; padding-top:20px; text-align:center;}
+  .profile-head .av-big{width:78px;height:78px;border-radius:24px; background:linear-gradient(135deg,var(--gold),#FF8A3D); display:flex;align-items:center;justify-content:center; font-family:'Sora'; font-weight:800; font-size:28px; color:#fff; margin-bottom:12px; box-shadow:0 14px 26px -12px rgba(255,138,61,.5);}
+  .profile-head h3{font-family:'Sora'; font-size:16.5px; font-weight:700;}
+  .profile-head p{font-size:11.5px; color:var(--ink-soft); margin-top:3px;}
+  .verify-badge{display:inline-flex; align-items:center; gap:5px; background:rgba(0,210,160,.12); color:#00A582; font-size:10.5px; font-weight:700; padding:5px 11px; border-radius:999px; margin-top:10px;}
+  .verify-badge svg{width:11px;height:11px; stroke:#00A582;}
+ 
+  .menu-list{margin-top:22px; border-radius:20px; overflow:hidden; background:var(--surface); box-shadow:0 6px 18px -12px rgba(36,28,107,.2);}
+  .menu-item{display:flex; align-items:center; gap:13px; padding:15px 16px; border-bottom:1px solid var(--line); cursor:pointer;}
+  .menu-item:last-child{border-bottom:none;}
+  .menu-item .mi{width:36px;height:36px;border-radius:11px; background:var(--surface-soft); display:flex;align-items:center;justify-content:center;}
+  .menu-item .mi svg{width:16px;height:16px; stroke:var(--primary);}
+  .menu-item span{flex:1; font-size:13px; font-weight:600; color:var(--ink);}
+  .menu-item .chev{width:14px;height:14px; stroke:var(--ink-soft);}
+ 
+  .logout{margin-top:18px; text-align:center; font-size:13px; font-weight:700; color:var(--coral); padding:14px; cursor:pointer;}
+</style>
+</head>
+<body>
+ 
+<div class="stage">
+ 
+  <!-- ===== Brand / marketing panel ===== -->
+  <div class="brand">
+    <div class="eyebrow">Live demo project</div>
+    <h1>Perbankan digital yang <span>terasa ringan.</span></h1>
+    <p>Nova adalah dashboard aplikasi mobile banking — kelola saldo, kartu, dan transaksi dalam satu genggaman. Klik tab di bawah frame ponsel untuk berpindah layar.</p>
+    <ul class="feats">
+      <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/></svg></span>Pantau saldo &amp; arus kas real-time</li>
+      <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg></span>Kelola beberapa kartu sekaligus</li>
+      <li><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-6 3 3 5-8"/></svg></span>Statistik pengeluaran otomatis</li>
+    </ul>
+    <div class="cta-row">
+      <button class="cta" onclick="goTo('login')">Coba Login</button>
+      <button class="cta ghost" onclick="goTo('home')">Lihat Dashboard</button>
+    </div>
+  </div>
+ 
+  <!-- ===== Phone frame ===== -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <div class="icons">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8h2v8H2zM6 6h2v10H6zM10 4h2v12h-2zM14 2h2v14h-2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 9a15 15 0 0122 0M4.5 13a10 10 0 0115 0M8 17a5 5 0 018 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4" stroke="currentColor"/></svg>
+          </div>
+        </div>
+ 
+        <div class="views">
+ 
+          <!-- LOGIN -->
+          <div class="view active" id="view-login">
+            <div class="login-hero">
+              <div class="glyph">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>
+              </div>
+              <h1>Selamat datang di Nova</h1>
+              <p>Masuk untuk mengelola keuanganmu dengan lebih mudah dan aman.</p>
+            </div>
+ 
+            <div class="field">
+              <label>Email</label>
+              <div class="input">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                <input type="email" placeholder="nama@email.com" value="hana.putri@mail.com">
+              </div>
+            </div>
+            <div class="field">
+              <label>Kata sandi</label>
+              <div class="input">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+                <input type="password" placeholder="••••••••" value="12345678">
+              </div>
+            </div>
+            <div class="row-between">
+              <div class="chk"><span class="box"></span>Ingat saya</div>
+              <span class="forgot">Lupa sandi?</span>
+            </div>
+            <button class="btn-primary" onclick="goTo('home')">Masuk</button>
+            <button class="btn-secondary" onclick="goTo('home')">Masuk sebagai Tamu</button>
+            <p class="signup-line">Belum punya akun? <b>Daftar di sini</b></p>
+          </div>
+ 
+          <!-- HOME -->
+          <div class="view" id="view-home">
+            <div class="greet">
+              <div class="who">
+                <div class="avatar">F</div>
+                <div class="txt"><p>Selamat Malam 👋</p><h3>Faishal Ainurrizki I</h3></div>
+              </div>
+              <div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span class="dotnotif"></span></div>
+            </div>
+ 
+            <div class="balance-card">
+              <div class="top">
+                <div><p>Total saldo</p><h2 id="balanceNum">Rp 24.850.000</h2></div>
+                <div class="chip"></div>
+              </div>
+              <div class="bottom">
+                <span class="num">•••• •••• •••• 4821</span>
+                <span class="brandmark">OVO</span>
+              </div>
+            </div>
+ 
+            <div class="quick-actions">
+              <div class="qa"><div class="ic" onclick="goTo('cards')"><svg viewBox="0 0 24 24" fill="none" stroke="#4B3AF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div><span>Top Up</span></div>
+              <div class="qa"><div class="ic" onclick="goTo('stats')"><svg viewBox="0 0 24 24" fill="none" stroke="#4B3AF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l5-10 5 10M4 21h16"/></svg></div><span>Kirim</span></div>
+              <div class="qa"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#4B3AF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></div><span>Bayar</span></div>
+              <div class="qa"><div class="ic" onclick="goTo('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="#4B3AF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></div><span>Riwayat</span></div>
+            </div>
+ 
+            <h2 class="section-title">Transaksi terbaru <span class="see-all" onclick="goTo('stats')">Lihat semua</span></h2>
+ 
+            <div class="tx-item">
+              <div class="left">
+                <div class="tx-icon" style="background:rgba(0,210,160,.12);"><svg viewBox="0 0 24 24" fill="none" stroke="#00A582" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+                <div class="meta"><h4>Gaji Bulanan</h4><p>Hari ini, 08:12</p></div>
+              </div>
+              <div class="tx-amt pos">+Rp 8.500.000</div>
+            </div>
+            <div class="tx-item">
+              <div class="left">
+                <div class="tx-icon" style="background:rgba(255,107,107,.12);"><svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M8 8V6a4 4 0 018 0v2"/></svg></div>
+                <div class="meta"><h4>Belanja Bulanan</h4><p>Kemarin, 17:45</p></div>
+              </div>
+              <div class="tx-amt neg">-Rp 620.000</div>
+            </div>
+            <div class="tx-item">
+              <div class="left">
+                <div class="tx-icon" style="background:rgba(75,58,240,.1);"><svg viewBox="0 0 24 24" fill="none" stroke="#4B3AF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v4H4zM4 12h16v8H4z"/></svg></div>
+                <div class="meta"><h4>Tagihan Listrik</h4><p>21 Jul, 09:30</p></div>
+              </div>
+              <div class="tx-amt neg">-Rp 350.000</div>
+            </div>
+          </div>
+ 
+          <!-- CARDS -->
+          <div class="view" id="view-cards">
+            <h2 class="section-title" style="margin-top:20px;">Kartu saya</h2>
+            <div class="card-stack">
+              <div class="bank-card">
+                <div class="r1"><div><p>Kartu utama</p><h4>Hana Putri</h4></div><div class="chip" style="background:linear-gradient(135deg,#fff,#D9D4FF);"></div></div>
+                <div class="num">4821 •••• •••• 9032</div>
+                <div class="r3"><div>Berlaku hingga<b>09/29</b></div><div style="font-family:'Sora'; font-weight:800; font-size:15px;">NOVA</div></div>
+              </div>
+              <div class="bank-card"></div>
+              <div class="bank-card"></div>
+            </div>
+ 
+            <div class="action-pill-row">
+              <div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Tambah</span></div>
+              <div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><span>Bekukan</span></div>
+              <div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M12 16v6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M2 12h6M16 12h6M4.9 19.1l4.2-4.2M14.9 9.1l4.2-4.2"/></svg><span>Pengaturan</span></div>
+            </div>
+ 
+            <div class="card-surface limit-card">
+              <div class="lh"><h4>Limit belanja bulan ini</h4><span>Rp 3.2jt / 5jt</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:64%;"></div></div>
+            </div>
+ 
+            <h2 class="section-title">Transaksi kartu</h2>
+            <div class="tx-item">
+              <div class="left">
+                <div class="tx-icon" style="background:rgba(255,176,32,.14);"><svg viewBox="0 0 24 24" fill="none" stroke="#B8790F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg></div>
+                <div class="meta"><h4>Kopi &amp; Resto</h4><p>Kemarin</p></div>
+              </div>
+              <div class="tx-amt neg">-Rp 85.000</div>
+            </div>
+            <div class="tx-item">
+              <div class="left">
+                <div class="tx-icon" style="background:rgba(75,58,240,.1);"><svg viewBox="0 0 24 24" fill="none" stroke="#4B3AF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 9-18 9V3z"/></svg></div>
+                <div class="meta"><h4>Langganan Musik</h4><p>3 hari lalu</p></div>
+              </div>
+              <div class="tx-amt neg">-Rp 54.000</div>
+            </div>
+          </div>
+ 
+          <!-- STATS -->
+          <div class="view" id="view-stats">
+            <h2 class="section-title" style="margin-top:20px;">Statistik keuangan</h2>
+            <div class="toggle-row">
+              <button class="active">Mingguan</button>
+              <button>Bulanan</button>
+              <button>Tahunan</button>
+            </div>
+ 
+            <div class="stat-summary">
+              <div class="stat-box income"><p>Pemasukan</p><h3>Rp 9,4jt</h3></div>
+              <div class="stat-box expense"><p>Pengeluaran</p><h3>Rp 3,1jt</h3></div>
+            </div>
+ 
+            <div class="card-surface chart-card">
+              <div class="ch-head">
+                <h4>Arus kas 7 hari</h4>
+                <div class="legend"><span><i style="background:var(--mint)"></i>Masuk</span><span><i style="background:var(--coral)"></i>Keluar</span></div>
+              </div>
+              <svg viewBox="0 0 300 130" width="100%" height="130" preserveAspectRatio="none">
+                <polyline points="0,90 40,70 80,80 120,40 160,55 200,25 240,45 280,15" fill="none" stroke="#00D2A0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="0,110 40,100 80,115 120,95 160,105 200,90 240,100 280,85" fill="none" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+ 
+            <h2 class="section-title">Kategori pengeluaran</h2>
+            <div class="card-surface" style="padding:6px 16px;">
+              <div class="cat-row">
+                <div class="cat-ic" style="background:rgba(255,107,107,.12);"><svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M8 8V6a4 4 0 018 0v2"/></svg></div>
+                <div class="cat-info"><h5>Belanja</h5><div class="bar-track"><div class="bar-fill" style="width:78%; background:var(--coral);"></div></div></div>
+                <div class="cat-pct">40%</div>
+              </div>
+              <div class="cat-row">
+                <div class="cat-ic" style="background:rgba(75,58,240,.1);"><svg viewBox="0 0 24 24" fill="none" stroke="#4B3AF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v4H4zM4 12h16v8H4z"/></svg></div>
+                <div class="cat-info"><h5>Tagihan</h5><div class="bar-track"><div class="bar-fill" style="width:52%; background:var(--primary);"></div></div></div>
+                <div class="cat-pct">27%</div>
+              </div>
+              <div class="cat-row">
+                <div class="cat-ic" style="background:rgba(255,176,32,.14);"><svg viewBox="0 0 24 24" fill="none" stroke="#B8790F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg></div>
+                <div class="cat-info"><h5>Makan &amp; minum</h5><div class="bar-track"><div class="bar-fill" style="width:33%; background:var(--gold);"></div></div></div>
+                <div class="cat-pct">17%</div>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- PROFILE -->
+          <div class="view" id="view-profile">
+            <div class="profile-head">
+              <div class="av-big">H</div>
+              <h3>Hana Putri</h3>
+              <p>hana.putri@mail.com</p>
+              <div class="verify-badge"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Akun terverifikasi</div>
+            </div>
+ 
+            <div class="menu-list">
+              <div class="menu-item"><div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></div><span>Informasi Pribadi</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+              <div class="menu-item"><div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></div><span>Kartu &amp; Rekening</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+              <div class="menu-item"><div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div><span>Notifikasi</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+              <div class="menu-item"><div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><span>Keamanan</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+              <div class="menu-item"><div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></div><span>Pengaturan</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+            </div>
+ 
+            <div class="logout" onclick="goTo('login')">Keluar akun</div>
+          </div>
+ 
+        </div>
+ 
+        <div class="tabbar" id="tabbar">
+          <button class="tab active" data-tab="home" onclick="goTo('home')">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Beranda
+          </button>
+          <button class="tab" data-tab="cards" onclick="goTo('cards')">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Kartu
+          </button>
+          <button class="tab" data-tab="stats" onclick="goTo('stats')">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-6 3 3 5-8"/></svg>Statistik
+          </button>
+          <button class="tab" data-tab="profile" onclick="goTo('profile')">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Profil
+          </button>
+        </div>
+ 
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<script>
+  const screens = ['login','home','cards','stats','profile'];
+  function goTo(name){
+    screens.forEach(s=>{
+      document.getElementById('view-'+s).classList.toggle('active', s===name);
+    });
+    document.querySelectorAll('.tab').forEach(t=>{
+      t.classList.toggle('active', t.dataset.tab===name);
+    });
+    document.getElementById('tabbar').style.display = (name==='login') ? 'none' : 'flex';
+  }
+  document.getElementById('tabbar').style.display = 'none';
+ 
+  // toggle-row interaction (stats screen)
+  document.querySelectorAll('.toggle-row button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
+ 

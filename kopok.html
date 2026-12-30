@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Professional Animated Dashboard</title>
+  <link rel="stylesheet" href="kopokcss.css">
+  <!-- Include Chart.js for animated charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <h2>Admin Dashboard</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="#">Dashboard</a></li>
+      <li><a href="#">Reports</a></li>
+      <li><a href="#">Analytics</a></li>
+      <li><a href="#">Settings</a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Header -->
+    <header class="header">
+      <button id="menu-toggle" class="menu-toggle">☰</button>
+      <div class="header-right">
+        <input type="text" placeholder="Search...">
+      </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard">
+      <!-- Widget 1 -->
+      <div class="widget widget-1">
+        <h3>Total Sales</h3>
+        <p class="number">1,250</p>
+        <p>+10% from last week</p>
+      </div>
+      <!-- Widget 2 -->
+      <div class="widget widget-2">
+        <h3>Users</h3>
+        <p class="number">500</p>
+        <p>+5% from last month</p>
+      </div>
+      <!-- Widget 3 -->
+      <div class="widget widget-3">
+        <h3>Revenue</h3>
+        <p class="number">$8,500</p>
+        <p>+15% from last month</p>
+      </div>
+      <!-- Widget 4 -->
+      <div class="widget widget-4">
+        <h3>Tasks</h3>
+        <p class="number">150</p>
+        <p>25% completed</p>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-container">
+        <canvas id="myChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script src="kopok.js"></script>
+</body>
+</html>
